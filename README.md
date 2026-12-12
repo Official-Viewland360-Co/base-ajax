@@ -3,6 +3,8 @@
 BaseAjax یک HTTP client سبک و بدون وابستگی زمان اجرا برای JavaScript است. این کتابخانه در مرورگر، ESM و CommonJS قابل استفاده است و برای دریافت و ارسال درخواست‌های HTTP، مدیریت خطا و افزودن middlewareهای اختیاری طراحی شده است.
 
 > **مستندات کامل (فارسی، RTL):** فایل [`docs/index.html`](docs/index.html) را باز کنید یا با `npm run serve:docs` آن را روی `http://localhost:5174` سرو کنید. مستندات شامل مرجع کامل پیکربندی، خطاها، احراز هویت، retry، interceptorها، همهٔ پلاگین‌ها، انواع TypeScript و الگوهای آماده است.
+>
+> **English edition:** [`README.en.md`](README.en.md). Contributor guide: [`docs/development.md`](docs/development.md).
 
 ## فهرست
 
@@ -49,18 +51,18 @@ import BaseAjax, { ApiError, createClient } from "base-ajax";
 const BaseAjax = require("base-ajax");
 ```
 
-برای بارگذاری هسته و همه پلاگین‌ها با یک `<script>`، از `dist/baseAjax.all.umd.min.js` استفاده کنید. هسته و توابع پلاگین در `window.BaseAjax` در دسترس‌اند. این bundle شامل پلاگین‌های `dedupe`، `cache`، `circuitBreaker`، `queue`، `trace`، `mock` و `compose` است.
+برای بارگذاری هسته و همه پلاگین‌ها با یک `<script>`، از `dist/baseAjax.all.umd.min.js` استفاده کنید. هسته و توابع پلاگین در `window.BaseAjax` در دسترس‌اند. این bundle شامل پلاگین‌های `dedupe`، `cache`، `circuitBreaker`، `queue`، `trace`، `mock`، `metrics` و `compose` است.
 
 برای import از بسته، از مسیر `base-ajax/all` استفاده کنید:
 
 ```js
-import BaseAjax, { cache, compose, createClient } from "base-ajax/all";
+import BaseAjax, { cache, compose, createClient, metrics } from "base-ajax/all";
 ```
 
 ورودی پلاگین‌ها برای ESM و CommonJS:
 
 ```js
-import { cache, compose, dedupe } from "base-ajax/plugins";
+import { cache, compose, dedupe, metrics } from "base-ajax/plugins";
 ```
 
 ## ارسال درخواست
@@ -133,6 +135,7 @@ const isolatedApi = api.create({ baseURL: "https://other.example.com" });
 | `headers`           | `{}`          | headerهای پیش‌فرض                                                                |
 | `responseType`      | `"auto"`      | یکی از `auto`، `json`، `text`، `blob` و `arraybuffer`                            |
 | `transport`         | `"auto"`      | یکی از `auto`، `fetch`، `xhr`، `jquery` یا تابع سفارشی                           |
+| `fetchOptions`      | `null`        | فیلدهای مجاز Fetch API؛ فقط برای transport از نوع `fetch`                        |
 | `allowedOrigins`    | `[]`          | originهای مجاز برای ارسال اعتبارنامه                                             |
 | `origin`            | `null`        | origin صفحه؛ در صورت خالی بودن از `location.origin` تشخیص داده می‌شود            |
 | `fullResponse`      | `false`       | در صورت فعال بودن، به‌جای `data` کل پاسخ برگردانده می‌شود                        |
@@ -144,6 +147,8 @@ const isolatedApi = api.create({ baseURL: "https://other.example.com" });
 | `idempotencyKey`    | تنظیم نمی‌شود | رشته دلخواه یا `true` برای تولید شناسه خودکار درخواست                            |
 
 در حالت `transport: "auto"`، اگر progress درخواست شده باشد XHR انتخاب می‌شود؛ در غیر این صورت Fetch و سپس XHR بر اساس موجودبودن آن‌ها انتخاب می‌شوند. jQuery باید صریحاً با `transport: "jquery"` انتخاب شود. `methodOverride` به‌صورت پیش‌فرض `"header"` است، فقط برای originهای trusted اعمال می‌شود و متدهای پیش‌فرض آن PUT، PATCH و DELETE هستند.
+
+`fetchOptions` فقط به transport از نوع `fetch` منتقل می‌شود و تنها فیلدهای allowlist‌شدهٔ `redirect`، `mode`، `keepalive`، `referrerPolicy`، `cache` و `integrity` را می‌پذیرد. فیلدهای حیاتی درخواست (`method`، `headers`، `body`، `credentials` و `signal`) همیشه در اختیار BaseAjax هستند و از این مسیر قابل بازنویسی نیستند؛ transportهای XHR و jQuery این گزینه را نادیده می‌گیرند. این گزینه هم هنگام ساخت client و هم برای هر درخواست قابل تنظیم است.
 
 گزینه‌های سازگاری قدیمی `dataType`، `retryCount`، `retryDelay` و `cache` هنوز پذیرفته می‌شوند؛ در کد جدید از `responseType`، `retry.count`، `retry.delay` و `bustCache` استفاده کنید.
 
@@ -160,6 +165,7 @@ const isolatedApi = api.create({ baseURL: "https://other.example.com" });
 | `skipRefresh`                             | جلوگیری از تلاش refresh برای این درخواست                               |
 | `validateStatus(status)`                  | تعیین statusهایی که پاسخ موفق محسوب می‌شوند                            |
 | `onUploadProgress` و `onDownloadProgress` | دریافت رویداد progress از XHR                                          |
+| `fetchOptions`                            | بازنویسی فیلدهای مجاز Fetch API برای همین درخواست                      |
 | `correlationId`                           | تعیین شناسه این درخواست؛ با `correlationHeader` قابل ارسال به سرور است |
 
 ### انواع پاسخ
@@ -228,8 +234,22 @@ BaseAjax فقط URLهای HTTP و HTTPS را می‌پذیرد. origin صفحه 
 | `onNetworkError`    | `true`                                          | retry در خطای شبکه                       |
 | `respectRetryAfter` | `true`                                          | رعایت header پاسخ `Retry-After`          |
 | `maxRetryAfter`     | `60000`                                         | بیشینه زمان پذیرفته‌شده از `Retry-After` |
+| `onRetry`           | `null`                                          | observer پیش از هر خواب backoff          |
 
 درخواست فقط زمانی retry می‌شود که نوع خطا و متد با سیاست سازگار باشند. برای retry متدهای دیگر، `idempotencyKey` تنظیم کنید. `timeout` برای هر تلاش جداگانه محاسبه می‌شود.
+
+`onRetry(info)` پیش از هر خواب backoff و فقط زمانی فراخوانی می‌شود که درخواست واقعاً retry شود. شیء `info` شامل `attempt` (شمارهٔ تلاش ناموفق، از ۱)، `maxRetries`، `delayMs`، `code`، `status` و `error` است. اگر این callback خطا پرتاب کند، retry متوقف نمی‌شود:
+
+```js
+const api = createClient({
+  retry: {
+    count: 3,
+    onRetry: ({ attempt, maxRetries, delayMs, code, status }) => {
+      console.warn(`retry ${attempt}/${maxRetries} in ${delayMs}ms (${code} ${status})`);
+    },
+  },
+});
+```
 
 برای لغو، `signal` از `AbortController` بدهید. `abortKey` نیز درخواست قبلی دارای همان کلید را لغو می‌کند:
 
@@ -341,10 +361,15 @@ Transport jQuery برای پاسخ‌های `blob` و `arraybuffer` پشتیبا
 
 ### Cache
 
-`cache(client, options)` پاسخ متدهای مشخص را در حافظه نگه می‌دارد. پیش‌فرض فقط GET را cache می‌کند و TTL برابر ۶۰ ثانیه است. `staleWhileRevalidate: true` داده منقضی‌شده را فوراً برمی‌گرداند و به‌روزرسانی را در پس‌زمینه انجام می‌دهد.
+`cache(client, options)` پاسخ متدهای مشخص را در حافظه نگه می‌دارد. پیش‌فرض فقط GET را cache می‌کند و TTL برابر ۶۰ ثانیه است. `staleWhileRevalidate: true` داده منقضی‌شده را فوراً برمی‌گرداند و به‌روزرسانی را در پس‌زمینه انجام می‌دهد. `maxEntries` حداکثر تعداد ورودی‌ها را تعیین می‌کند (پیش‌فرض `0` یعنی نامحدود) و هنگام سرریز، قدیمی‌ترین ورودی به‌صورت LRU حذف می‌شود. `staleIfError: true` اگر درخواست تازه‌سازی شکست بخورد، دادهٔ منقضی‌شده را برمی‌گرداند و ورودی را برای تلاش بعدی نگه می‌دارد.
 
 ```js
-const cachedApi = cache(api, { ttl: 30_000, staleWhileRevalidate: true });
+const cachedApi = cache(api, {
+  ttl: 30_000,
+  staleWhileRevalidate: true,
+  maxEntries: 500,
+  staleIfError: true,
+});
 await cachedApi.get("/users");
 cachedApi.cache.clear();
 ```
@@ -367,15 +392,15 @@ const [a, b] = await Promise.all([
 
 ### Queue
 
-`queue(client, options)` تعداد درخواست‌های هم‌زمان را محدود می‌کند. پیش‌فرض `maxConcurrent` برابر ۶ است. درخواست‌های دارای `priority` بالاتر زودتر از صف اجرا می‌شوند؛ پیش‌فرض اولویت صفر است.
+`queue(client, options)` تعداد درخواست‌های هم‌زمان را محدود می‌کند. پیش‌فرض `maxConcurrent` برابر ۶ است. درخواست‌های دارای `priority` بالاتر زودتر از صف اجرا می‌شوند؛ پیش‌فرض اولویت صفر است. `maxQueue` حداکثر تعداد درخواست‌های منتظر در صف را تعیین می‌کند (پیش‌فرض `0` یعنی نامحدود)؛ اگر صف پر باشد، درخواست جدید با `QueueOverflowError` و کد `QUEUE_FULL` رد می‌شود.
 
 ```js
-const queuedApi = queue(api, { maxConcurrent: 4 });
+const queuedApi = queue(api, { maxConcurrent: 4, maxQueue: 100 });
 queuedApi.get("/urgent", undefined, { priority: 10 });
 console.log(queuedApi.queue.active, queuedApi.queue.pending);
 ```
 
-`priority` فقط hint پلاگین است و پیش از رسیدن درخواست به هسته حذف می‌شود. handle به نام `queue` مقادیر `active`، `pending` و `maxConcurrent` را ارائه می‌دهد.
+`priority` فقط hint پلاگین است و پیش از رسیدن درخواست به هسته حذف می‌شود. handle به نام `queue` مقادیر `active`، `pending`، `maxConcurrent` و `maxQueue` را ارائه می‌دهد.
 
 ### Circuit breaker
 
@@ -389,7 +414,21 @@ const resilientApi = circuitBreaker(api, {
 console.log(resilientApi.circuitBreaker.getState());
 ```
 
-گزینه `shouldCount(error)` تعیین می‌کند کدام خطاها شمرده شوند؛ حالت پیش‌فرض خطاهای لغوشده را نادیده می‌گیرد. callbackهای `onOpen`، `onHalfOpen` و `onClose` برای آگاه‌شدن از تغییر حالت هستند. handle متدهای `getState`، `getStats` و `reset` دارد. هنگام بازبودن مدار، خطای `CircuitOpenError` رد می‌شود.
+گزینه `shouldCount(error)` تعیین می‌کند کدام خطاها شمرده شوند؛ حالت پیش‌فرض خطاهای لغوشده را نادیده می‌گیرد. callbackهای `onOpen`، `onHalfOpen` و `onClose` برای آگاه‌شدن از تغییر حالت هستند و `onStateChange({ from, to })` هر گذار حالت را گزارش می‌کند. handle متدهای `getState`، `getStats` و `reset` دارد. هنگام بازبودن مدار، خطای `CircuitOpenError` رد می‌شود.
+
+### Metrics
+
+`metrics(client, options)` آمار تعداد فراخوانی‌ها، خطاها و مدت‌زمان را بر اساس متد HTTP جمع می‌کند. handle به نام `metrics` مقادیر `count`، `errors`، `totalMs` و `avgMs` را دارد و `byMethod()` شیئی کلیددار با نام متد (مثلاً `GET`) و مقادیر `{ count, errors, totalMs, avgMs }` برمی‌گرداند. `reset()` همهٔ شمارنده‌ها را پاک می‌کند. گزینهٔ `now()` فقط برای جایگزینی ساعت (عمدتاً در تست‌ها) است و پیش‌فرض `performance.now` یا `Date.now` است.
+
+```js
+const measuredApi = metrics(api);
+await measuredApi.get("/users");
+console.log(measuredApi.metrics.count, measuredApi.metrics.avgMs);
+console.log(measuredApi.metrics.byMethod().GET);
+measuredApi.metrics.reset();
+```
+
+این پلاگین در هر لایه‌ای که قرار بگیرد همان فراخوانی‌هایی را می‌شمارد که به آن می‌رسند؛ اگر بیرونی‌ترین لایه باشد (آخرین پلاگین در `compose`)، پاسخ‌های cache هم در آمار لحاظ می‌شوند.
 
 ### Trace
 
@@ -461,6 +500,11 @@ Rollup هسته و پلاگین‌ها را جداگانه می‌سازد و ع
 | `npm run test:property`  | اجرای تست‌های property در `tests/property`              |
 | `npm run test:types`     | بررسی تست‌های نوع TypeScript                            |
 | `npm run typecheck`      | بررسی نوع فایل‌های پروژه با TypeScript                  |
+| `npm run lint`           | بررسی syntax همهٔ فایل‌های `.js` (بدون وابستگی)         |
+| `npm run check:version`  | هم‌خوانی نسخه در `package.json`، بنر و typeها           |
+| `npm run check:size`     | بررسی بودجهٔ حجم gzip خروجی‌های build                   |
+| `npm run check:docs`     | بررسی ساختار و تعامل مستندات فارسی (`docs/index.html`)  |
+| `npm run check:docs-en`  | بررسی نسخهٔ انگلیسی مستندات (`docs/en.html`)            |
 | `npm run verify:exports` | بررسی مسیر `base-ajax/all` در ESM و CommonJS (پس از build) |
 | `npm run verify`         | اجرای typecheck، تست‌های نوع و پوشش، build و بررسی exportها |
 | `npm run bench`          | ساخت خروجی و اجرای benchmark هسته                       |

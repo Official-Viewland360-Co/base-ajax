@@ -79,6 +79,15 @@
     ]);
     const AUTH_MODES = Object.freeze(["none", "cookie", "memory", "storage"]);
     const OVERRIDE_MODES = Object.freeze([false, "header", "body"]);
+    // Only these Fetch API init fields may be forwarded via `fetchOptions`.
+    const FETCH_OPTION_KEYS = Object.freeze([
+      "redirect",
+      "mode",
+      "keepalive",
+      "referrerPolicy",
+      "cache",
+      "integrity",
+    ]);
 
     const CODES = Object.freeze({
       HTTP_ERROR: "HTTP_ERROR",
@@ -154,6 +163,7 @@
       logLevel: "warn",
       logger: null, // console-like sink: { debug, info, warn, error }
       fetch: null, // custom fetch (advanced / tests)
+      fetchOptions: null, // allowlisted Fetch API init fields (never method/headers/body)
       document: null, // custom document (advanced / tests)
       jquery: null, // jQuery instance for transport "jquery"
       retry: {
@@ -168,6 +178,7 @@
         onNetworkError: true,
         respectRetryAfter: true,
         maxRetryAfter: 60000,
+        onRetry: null, // (info) => void, called before each backoff sleep
       },
       auth: {
         mode: "cookie", // "none" | "cookie" | "memory" | "storage"
@@ -348,10 +359,19 @@
     }
 
     function linkSignals(signals) {
+      const active = signals.filter(Boolean);
+      const Signal = root.AbortSignal;
+      if (typeof Signal === "function" && typeof Signal.any === "function") {
+        try {
+          return { signal: Signal.any(active), dispose: () => {} };
+        } catch (e) {
+          /* cross-realm signal: fall back to manual linking */
+        }
+      }
       const controller = new AbortController();
       const cleanups = [];
       const abort = () => controller.abort();
-      signals.filter(Boolean).forEach((signal) => {
+      active.forEach((signal) => {
         if (signal.aborted) {
           abort();
         } else {
@@ -442,16 +462,25 @@
     }
 
     function createLogger(getConfig) {
-      const emit = (level, message, meta) => {
+      // Resolves the sink and method for a level, or null when the message
+      // would be suppressed. `enabled()` and `emit()` share this so callers
+      // can skip building expensive metadata without changing what is logged.
+      const target = (level) => {
         const cfg = getConfig();
         const threshold = hasOwn(LOG_LEVELS, cfg.logLevel)
           ? LOG_LEVELS[cfg.logLevel]
           : LOG_LEVELS.warn;
-        if (LOG_LEVELS[level] < threshold) return;
+        const weight = hasOwn(LOG_LEVELS, level) ? LOG_LEVELS[level] : threshold;
+        if (weight < threshold) return null;
         const sink = cfg.logger || root.console;
-        if (!sink) return;
+        if (!sink) return null;
         const fn = typeof sink[level] === "function" ? sink[level] : sink.log;
-        if (typeof fn !== "function") return;
+        if (typeof fn !== "function") return null;
+        return { sink, fn };
+      };
+      const emit = (level, message, meta) => {
+        const resolved = target(level);
+        if (!resolved) return;
         let line;
         try {
           line = JSON.stringify({
@@ -462,9 +491,10 @@
         } catch (e) {
           line = JSON.stringify({ level: level.toUpperCase(), message });
         }
-        fn.call(sink, line);
+        resolved.fn.call(resolved.sink, line);
       };
       return {
+        enabled: (level) => Boolean(target(level)),
         debug: (m, meta) => emit("debug", m, meta),
         info: (m, meta) => emit("info", m, meta),
         warn: (m, meta) => emit("warn", m, meta),
@@ -688,14 +718,24 @@
         error.baseAjaxCode = "UNSUPPORTED";
         throw error;
       }
-      const res = await fetchImpl.call(root, req.url, {
+      const init = {
         method: req.method,
         headers: req.headers,
         body: req.body === null ? undefined : req.body,
         credentials: req.credentials,
         signal: req.signal,
         redirect: "follow",
-      });
+      };
+      // Copy only the allowlisted fields; request-controlled fields such as
+      // method, headers, body, credentials and signal must never be replaced.
+      if (isObject(req.fetchOptions)) {
+        FETCH_OPTION_KEYS.forEach((key) => {
+          if (req.fetchOptions[key] !== undefined) {
+            init[key] = req.fetchOptions[key];
+          }
+        });
+      }
+      const res = await fetchImpl.call(root, req.url, init);
       let body = null;
       if (req.method !== "HEAD") {
         if (req.responseType === "blob") body = await res.blob();
@@ -933,6 +973,7 @@
       let memoryToken = null;
       let refreshPromise = null;
       let warnedStorage = false;
+      let trustedCache = { key: null, origins: null };
       const warnedUnknown = new Set();
       const inflight = new Map();
       const requestInterceptors = createInterceptorStack();
@@ -1139,17 +1180,28 @@
       }
 
       function trustedOrigins(settings) {
-        const origins = new Set();
         const page = detectOrigin(settings);
+        const baseURL = settings.baseURL || "";
+        const allowed = Array.isArray(settings.allowedOrigins)
+          ? settings.allowedOrigins
+          : [];
+        // Rebuild the Set only when the inputs that define trust change. The
+        // separators cannot appear in an origin, so keys cannot collide.
+        const key = [page || "", baseURL, allowed.map(String).join("\u0001")].join(
+          "\u0000",
+        );
+        if (trustedCache.key === key) return trustedCache.origins;
+
+        const origins = new Set();
         if (page) origins.add(page);
-        if (settings.baseURL) {
+        if (baseURL) {
           try {
-            origins.add(new URL(settings.baseURL, page || undefined).origin);
+            origins.add(new URL(baseURL, page || undefined).origin);
           } catch (e) {
             /* invalid baseURL is reported when resolving */
           }
         }
-        (settings.allowedOrigins || []).forEach((entry) => {
+        allowed.forEach((entry) => {
           try {
             origins.add(new URL(entry).origin);
           } catch (e) {
@@ -1158,6 +1210,7 @@
             });
           }
         });
+        trustedCache = { key, origins };
         return origins;
       }
 
@@ -1433,6 +1486,7 @@
             signal: controller.signal,
             responseType: job.responseType,
             fetch: job.settings.fetch,
+            fetchOptions: job.settings.fetchOptions || null,
             onUploadProgress: job.onUploadProgress,
             onDownloadProgress: job.onDownloadProgress,
           });
@@ -1573,6 +1627,20 @@
             status: failure.status,
             delayMs: wait,
           });
+          if (typeof job.retry.onRetry === "function") {
+            try {
+              job.retry.onRetry({
+                attempt,
+                maxRetries: job.retry.count,
+                delayMs: wait,
+                code: failure.code,
+                status: failure.status,
+                error: failure,
+              });
+            } catch (e) {
+              // A throwing observer must not prevent the retry itself.
+            }
+          }
           try {
             await sleep(wait, job.signal);
           } catch (e) {
@@ -1656,25 +1724,31 @@
         try {
           job = await buildJob(options);
           if (job.abortKey) linked = registerAbortKey(job);
-          log.info("request:start", {
-            correlationId: job.correlationId,
-            method: job.method,
-            url: redactURL(job.url),
-          });
+          // Only build the redacted URL and metadata when the line would be
+          // emitted; `enabled()` mirrors exactly what `info()` would do.
+          if (log.enabled("info")) {
+            log.info("request:start", {
+              correlationId: job.correlationId,
+              method: job.method,
+              url: redactURL(job.url),
+            });
+          }
           let response = await run(job);
           const list = responseInterceptors.list();
           for (let i = 0; i < list.length; i += 1) {
             const out = await list[i](response, job);
             if (out !== undefined) response = out;
           }
-          log.info("request:success", {
-            correlationId: job.correlationId,
-            method: job.method,
-            url: redactURL(job.url),
-            status: response.status,
-            attempts: response.attempts,
-            durationMs: Date.now() - startedAt,
-          });
+          if (log.enabled("info")) {
+            log.info("request:success", {
+              correlationId: job.correlationId,
+              method: job.method,
+              url: redactURL(job.url),
+              status: response.status,
+              attempts: response.attempts,
+              durationMs: Date.now() - startedAt,
+            });
+          }
           return job.fullResponse ? response : response.data;
         } catch (e) {
           const error =

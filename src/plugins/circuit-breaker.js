@@ -46,26 +46,34 @@ export function circuitBreaker(client, options = {}) {
   let openedAt = 0;
 
   function trip() {
+    const from = state;
     state = "open";
     openedAt = Date.now();
     halfOpenSuccesses = 0;
     notify("onOpen", { failures });
+    notify("onStateChange", { from, to: "open" });
   }
 
   function close() {
-    const wasOpen = state !== "closed";
+    const from = state;
+    const wasOpen = from !== "closed";
     state = "closed";
     failures = 0;
     halfOpenSuccesses = 0;
-    if (wasOpen) notify("onClose", {});
+    if (wasOpen) {
+      notify("onClose", {});
+      notify("onStateChange", { from, to: "closed" });
+    }
   }
 
   const middleware = (originalFn) => (...args) => {
     if (state === "open") {
       if (Date.now() - openedAt < cooldownMs) return Promise.reject(new CircuitOpenError());
+      const from = state;
       state = "half-open";
       halfOpenSuccesses = 0;
       notify("onHalfOpen", {});
+      notify("onStateChange", { from, to: "half-open" });
     }
 
     let pending;

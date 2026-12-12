@@ -11,6 +11,18 @@ const fetchStub = async () =>
   new Response('{"ok":true}', { status: 200, headers: { "content-type": "application/json" } });
 
 const base = BaseAjax.createClient({ origin: ORIGIN, fetch: fetchStub, logLevel: "silent" });
+const logged = BaseAjax.createClient({
+  origin: ORIGIN,
+  fetch: fetchStub,
+  logLevel: "info",
+  logger: { info() {} },
+});
+const manyOrigins = BaseAjax.createClient({
+  origin: ORIGIN,
+  fetch: fetchStub,
+  logLevel: "silent",
+  allowedOrigins: Array.from({ length: 20 }, (_, index) => `https://o${index}.test`),
+});
 const stacked = compose(
   base,
   (client) => queue(client, { maxConcurrent: 8 }),
@@ -50,6 +62,14 @@ bench.add("cached GET (plugins)", async () => {
 
 bench.add("GET through the core (stubbed fetch)", async () => {
   await base.get(`${ORIGIN}/users/1`, { page: 1 });
+});
+
+bench.add("GET with info logging enabled", async () => {
+  await logged.get(`${ORIGIN}/users/1`, { page: 1 });
+});
+
+bench.add("GET with 20 allowedOrigins (memoized trust set)", async () => {
+  await manyOrigins.get(`${ORIGIN}/users/1`, { page: 1 });
 });
 
 await bench.run();

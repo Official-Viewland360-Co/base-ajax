@@ -2,6 +2,11 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
+    // Node 24 + the default forks/threads pool currently loads test modules in
+    // a separate realm, so the collector's module state is undefined and every
+    // `describe()` throws "Cannot read properties of undefined (reading
+    // 'config')". The VM pool keeps the collector state in one realm.
+    pool: "vmThreads",
     environment: "happy-dom",
     globals: true,
     include: ["tests/**/*.test.{js,ts}"],
@@ -19,10 +24,10 @@ export default defineConfig({
       include: ["src/**/*.js"],
       exclude: ["src/index.js"],
       thresholds: {
-        lines: 50,
-        functions: 50,
-        branches: 40,
-        statements: 50,
+        lines: 76,
+        functions: 78,
+        branches: 63,
+        statements: 73,
       },
     },
   },

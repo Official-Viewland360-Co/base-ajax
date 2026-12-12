@@ -1,0 +1,52 @@
+name: Feature request
+description: Suggest an additive improvement to BaseAjax.
+title: "[Feature]: "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        BaseAjax keeps its public API backward compatible within 2.x. Additive
+        proposals are easiest to accept; breaking changes need a major-release
+        discussion first.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed API
+      description: Show the call shape you would like. Include types if relevant.
+      render: js
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Workarounds you tried, if any.
+    validations:
+      required: false
+  - type: dropdown
+    id: impact
+    attributes:
+      label: Compatibility impact
+      options:
+        - Additive (new option, method or plugin)
+        - Behavior change (same API, different result)
+        - Breaking change (needs a major release)
+        - Documentation / tooling only
+    validations:
+      required: true
+  - type: input
+    id: bundle
+    attributes:
+      label: Bundle-size impact
+      description: New runtime code must fit the gzip budget enforced by `npm run check:size`. Estimate if you can.
+      placeholder: "~0.5 kB gzip"
+    validations:
+      required: false

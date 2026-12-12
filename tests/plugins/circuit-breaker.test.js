@@ -91,6 +91,7 @@ describe("plugin: circuit-breaker", () => {
       onOpen: boom,
       onHalfOpen: boom,
       onClose: boom,
+      onStateChange: boom,
     });
 
     const error = await client.get(`${ORIGIN}/x`).catch((e) => e);
@@ -124,5 +125,27 @@ describe("plugin: circuit-breaker", () => {
     fetchImpl.mockImplementation(pass);
     await client.get(`${ORIGIN}/x`);
     expect(events).toEqual(["open", "half-open", "closed"]);
+  });
+
+  it("reports every transition through onStateChange", async () => {
+    const transitions = [];
+    const fetchImpl = vi.fn().mockImplementationOnce(fail).mockImplementation(pass);
+    const client = circuitBreaker(makeClient(fetchImpl), {
+      failureThreshold: 1,
+      successThreshold: 1,
+      cooldownMs: 5,
+      onStateChange: (info) => transitions.push(info),
+    });
+
+    await expect(client.get(`${ORIGIN}/x`)).rejects.toBeTruthy();
+    expect(transitions).toEqual([{ from: "closed", to: "open" }]);
+
+    await sleep(20);
+    await expect(client.get(`${ORIGIN}/x`)).resolves.toEqual({ ok: true });
+    expect(transitions).toEqual([
+      { from: "closed", to: "open" },
+      { from: "open", to: "half-open" },
+      { from: "half-open", to: "closed" },
+    ]);
   });
 });

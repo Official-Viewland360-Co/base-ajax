@@ -7,14 +7,14 @@ function defaultKey(cfg) {
 }
 
 /**
- * In-memory response cache for safe methods, with TTL and optional
- * stale-while-revalidate (SWR).
+ * In-memory response cache for safe methods, with TTL, optional
+ * stale-while-revalidate (SWR), LRU eviction and stale-if-error fallback.
  *
  * Responses are shared *by reference*; clone them yourself if callers mutate
  * the payload.
  *
  * @example
- * const client = cache(base, { ttl: 30_000, staleWhileRevalidate: true });
+ * const client = cache(base, { ttl: 30_000, staleWhileRevalidate: true, maxEntries: 500 });
  * await client.get("/users"); // network
  * await client.get("/users"); // memory
  * client.cache.clear();
@@ -23,10 +23,35 @@ export function cache(client, options = {}) {
   const store = options.store || new Map();
   const ttl = typeof options.ttl === "number" && options.ttl >= 0 ? options.ttl : 60_000;
   const swr = options.staleWhileRevalidate === true;
+  const maxEntries =
+    typeof options.maxEntries === "number" && options.maxEntries > 0
+      ? Math.floor(options.maxEntries)
+      : 0;
+  const staleIfError = options.staleIfError === true;
   const methods = new Set(
     (options.methods || ["GET"]).map((method) => String(method).toUpperCase()),
   );
   const keyFn = options.keyFn || defaultKey;
+
+  // `Map` preserves insertion order, so re-inserting a key makes it the most
+  // recently used entry.
+  function touch(key) {
+    const entry = store.get(key);
+    if (entry === undefined) return entry;
+    store.delete(key);
+    store.set(key, entry);
+    return entry;
+  }
+
+  function remember(key, data) {
+    if (store.has(key)) store.delete(key);
+    store.set(key, { data, expiresAt: Date.now() + ttl });
+    if (maxEntries === 0) return;
+    while (store.size > maxEntries) {
+      const oldest = store.keys().next().value;
+      store.delete(oldest);
+    }
+  }
 
   const middleware = (originalFn, method) => (...args) => {
     const cfg = buildCfgFromArgs(method, args);
@@ -46,20 +71,24 @@ export function cache(client, options = {}) {
     const now = Date.now();
     const hit = store.get(key);
 
-    if (hit && hit.expiresAt > now) return Promise.resolve(hit.data);
+    if (hit && hit.expiresAt > now) {
+      touch(key);
+      return Promise.resolve(hit.data);
+    }
 
     let pending;
     try {
       pending = Promise.resolve(originalFn(...args));
     } catch (error) {
-      return Promise.reject(error);
+      pending = Promise.reject(error);
     }
 
     if (hit && swr && hit.data !== undefined) {
       // Serve the stale value immediately and refresh in the background.
+      touch(key);
       pending
         .then((fresh) => {
-          store.set(key, { data: fresh, expiresAt: Date.now() + ttl });
+          remember(key, fresh);
         })
         .catch(() => {
           /* keep the stale entry; a later request retries */
@@ -67,10 +96,21 @@ export function cache(client, options = {}) {
       return Promise.resolve(hit.data);
     }
 
-    return pending.then((data) => {
-      store.set(key, { data, expiresAt: Date.now() + ttl });
-      return data;
-    });
+    return pending.then(
+      (data) => {
+        remember(key, data);
+        return data;
+      },
+      (error) => {
+        // `staleIfError` turns a failed revalidation into a graceful fallback;
+        // the stale entry is kept for the next attempt.
+        if (staleIfError && hit) {
+          touch(key);
+          return hit.data;
+        }
+        throw error;
+      },
+    );
   };
 
   return wrapClient(client, middleware, {

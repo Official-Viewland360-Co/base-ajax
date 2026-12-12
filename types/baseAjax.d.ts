@@ -27,6 +27,21 @@ export interface ProgressEventLike {
   lengthComputable: boolean;
 }
 
+export interface RetryInfo {
+  /** 1-based attempt number that just failed. */
+  attempt: number;
+  /** Configured retry budget (`retry.count`). */
+  maxRetries: number;
+  /** Backoff delay in milliseconds before the next attempt. */
+  delayMs: number;
+  /** Error code of the failed attempt, e.g. "HTTP_ERROR" or "TIMEOUT". */
+  code: ErrorCode;
+  /** HTTP status when the failure was a response, otherwise 0. */
+  status: number;
+  /** The failed attempt's error. */
+  error: ApiError;
+}
+
 export interface RetryPolicy {
   count?: number;
   delay?: number;
@@ -39,6 +54,18 @@ export interface RetryPolicy {
   onNetworkError?: boolean;
   respectRetryAfter?: boolean;
   maxRetryAfter?: number;
+  /** Observer called before each backoff sleep; throwing is ignored. */
+  onRetry?: ((info: RetryInfo) => void) | null;
+}
+
+/** Allowlisted Fetch API init fields. Request-critical fields stay owned by BaseAjax. */
+export interface FetchOptions {
+  redirect?: RequestRedirect;
+  mode?: RequestMode;
+  keepalive?: boolean;
+  referrerPolicy?: ReferrerPolicy;
+  cache?: RequestCache;
+  integrity?: string;
 }
 
 export interface LoggerSink {
@@ -80,6 +107,7 @@ export interface TransportRequest {
   signal: AbortSignal;
   responseType: ResponseType;
   fetch?: typeof fetch | null;
+  fetchOptions?: FetchOptions | null;
   onUploadProgress?: (event: ProgressEventLike) => void;
   onDownloadProgress?: (event: ProgressEventLike) => void;
 }
@@ -129,6 +157,7 @@ export interface RequestOptions {
   logLevel?: LogLevel;
   logger?: LoggerSink | null;
   fetch?: typeof fetch | null;
+  fetchOptions?: FetchOptions | null;
   document?: Document | null;
   jquery?: unknown;
   retry?: RetryPolicy | number | false;

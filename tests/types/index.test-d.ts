@@ -3,7 +3,10 @@ import type {
   ApiError,
   BaseAjaxClient,
   ErrorCode,
+  FetchOptions,
   RequestOptions,
+  RetryInfo,
+  RetryPolicy,
   TransportFunction,
   TransportName,
 } from "../../types/baseAjax";
@@ -54,5 +57,35 @@ describe("types", () => {
   it("TraceOptions stays optional", () => {
     const options: TraceOptions = {};
     expectTypeOf(options.onTrace).toEqualTypeOf<((value: string) => void) | undefined>();
+  });
+
+  it("fetchOptions exposes only allowlisted fetch init fields", () => {
+    const options: RequestOptions = {
+      fetchOptions: {
+        redirect: "manual",
+        mode: "cors",
+        keepalive: true,
+        referrerPolicy: "no-referrer",
+        cache: "no-store",
+        integrity: "sha256-abc",
+      },
+    };
+    expectTypeOf(options.fetchOptions).toEqualTypeOf<FetchOptions | null | undefined>();
+
+    // @ts-expect-error request-critical fields are owned by BaseAjax
+    const forbidden: FetchOptions = { method: "GET" };
+  });
+
+  it("retry.onRetry receives RetryInfo", () => {
+    const policy: RetryPolicy = {
+      count: 2,
+      onRetry: (info) => {
+        expectTypeOf(info).toEqualTypeOf<RetryInfo>();
+        expectTypeOf(info.error.status).toEqualTypeOf<number>();
+      },
+    };
+    expectTypeOf(policy.onRetry).toEqualTypeOf<
+      ((info: RetryInfo) => void) | null | undefined
+    >();
   });
 });

@@ -19,6 +19,7 @@ export interface WrappedClient extends BaseAjaxClient {
   readonly cache?: CacheHandle;
   readonly circuitBreaker?: CircuitBreakerHandle;
   readonly queue?: QueueHandle;
+  readonly metrics?: MetricsHandle;
 }
 
 export interface CacheEntry<T = unknown> {
@@ -46,11 +47,33 @@ export interface QueueHandle {
   readonly active: number;
   readonly pending: number;
   readonly maxConcurrent: number;
+  readonly maxQueue: number;
+}
+
+export interface MethodMetrics {
+  count: number;
+  errors: number;
+  totalMs: number;
+  avgMs: number;
+}
+
+export interface MetricsHandle {
+  readonly count: number;
+  readonly errors: number;
+  readonly totalMs: number;
+  readonly avgMs: number;
+  byMethod(): Record<string, MethodMetrics>;
+  reset(): void;
 }
 
 export declare class CircuitOpenError extends Error {
   readonly name: "CircuitOpenError";
   readonly code: "CIRCUIT_OPEN";
+}
+
+export declare class QueueOverflowError extends Error {
+  readonly name: "QueueOverflowError";
+  readonly code: "QUEUE_FULL";
 }
 
 export type Plugin<P = any> = (client: BaseAjaxClient) => WrappedClient;
@@ -63,9 +86,18 @@ export interface DedupeOptions {
 export interface CacheOptions {
   ttl?: number;
   staleWhileRevalidate?: boolean;
+  /** Maximum number of entries; 0 (default) means unlimited. LRU eviction. */
+  maxEntries?: number;
+  /** Serve stale data when revalidation fails; keeps the entry. Default false. */
+  staleIfError?: boolean;
   methods?: Methods;
   keyFn?: (cfg: Partial<RequestOptions>) => string;
   store?: Map<string, CacheEntry>;
+}
+
+export interface MetricsOptions {
+  /** Clock override, mainly for tests. Defaults to performance.now/Date.now. */
+  now?: () => number;
 }
 
 export interface CircuitBreakerOptions {
@@ -76,10 +108,13 @@ export interface CircuitBreakerOptions {
   onOpen?: (info: { failures: number }) => void;
   onClose?: (info: Record<string, never>) => void;
   onHalfOpen?: (info: Record<string, never>) => void;
+  onStateChange?: (info: { from: BreakerState; to: BreakerState }) => void;
 }
 
 export interface QueueOptions {
   maxConcurrent?: number;
+  /** Maximum waiting requests; 0 (default) means unlimited. */
+  maxQueue?: number;
 }
 
 export interface QueuedRequestOptions extends RequestOptions {
@@ -152,6 +187,10 @@ export declare function circuitBreaker(
 ): WrappedClient;
 export declare function queue(client: BaseAjaxClient, options?: QueueOptions): QueuedClient;
 export declare function trace(client: BaseAjaxClient, options?: TraceOptions): WrappedClient;
+export declare function metrics(
+  client: BaseAjaxClient,
+  options?: MetricsOptions,
+): WrappedClient;
 export declare function mock(handlers?: MockHandler[]): TransportFunction;
 export declare function generateTraceparent(): string;
 

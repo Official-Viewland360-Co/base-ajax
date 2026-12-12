@@ -133,4 +133,66 @@ describe("plugin: cache", () => {
     await b.get(`${ORIGIN}/x`);
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
+
+  it("evicts the oldest entry once maxEntries is exceeded", async () => {
+    const fetchImpl = vi.fn((url) => Promise.resolve(jsonResponse({ url })));
+    const client = cache(makeClient(fetchImpl), { ttl: 10_000, maxEntries: 2 });
+
+    await client.get(`${ORIGIN}/a`);
+    await client.get(`${ORIGIN}/b`);
+    await client.get(`${ORIGIN}/c`);
+
+    expect(client.cache.size()).toBe(2);
+    const keys = client.cache.keys();
+    expect(keys.some((key) => key.endsWith("/a:"))).toBe(false);
+    expect(keys.some((key) => key.endsWith("/b:"))).toBe(true);
+    expect(keys.some((key) => key.endsWith("/c:"))).toBe(true);
+  });
+
+  it("refreshes recency on a hit before evicting", async () => {
+    const fetchImpl = vi.fn((url) => Promise.resolve(jsonResponse({ url })));
+    const client = cache(makeClient(fetchImpl), { ttl: 10_000, maxEntries: 2 });
+
+    await client.get(`${ORIGIN}/a`);
+    await client.get(`${ORIGIN}/b`);
+    await client.get(`${ORIGIN}/a`); // hit: /a becomes the most recent
+    await client.get(`${ORIGIN}/c`); // evicts /b, not /a
+
+    expect(client.cache.size()).toBe(2);
+    const keys = client.cache.keys();
+    expect(keys.some((key) => key.endsWith("/a:"))).toBe(true);
+    expect(keys.some((key) => key.endsWith("/b:"))).toBe(false);
+    expect(keys.some((key) => key.endsWith("/c:"))).toBe(true);
+  });
+
+  it("serves stale data on error when staleIfError is enabled", async () => {
+    let calls = 0;
+    const fetchImpl = vi.fn(() => {
+      calls += 1;
+      if (calls === 1) return Promise.resolve(jsonResponse({ n: 1 }));
+      return Promise.reject(new Error("network down"));
+    });
+    const client = cache(makeClient(fetchImpl), { ttl: 5, staleIfError: true });
+
+    await expect(client.get(`${ORIGIN}/x`)).resolves.toEqual({ n: 1 });
+    await sleep(20);
+    await expect(client.get(`${ORIGIN}/x`)).resolves.toEqual({ n: 1 });
+
+    expect(client.cache.size()).toBe(1);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
+  it("propagates the network error when staleIfError is off", async () => {
+    let calls = 0;
+    const fetchImpl = vi.fn(() => {
+      calls += 1;
+      if (calls === 1) return Promise.resolve(jsonResponse({ n: 1 }));
+      return Promise.reject(new Error("network down"));
+    });
+    const client = cache(makeClient(fetchImpl), { ttl: 5 });
+
+    await expect(client.get(`${ORIGIN}/x`)).resolves.toEqual({ n: 1 });
+    await sleep(20);
+    await expect(client.get(`${ORIGIN}/x`)).rejects.toBeTruthy();
+  });
 });

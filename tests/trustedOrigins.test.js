@@ -55,6 +55,37 @@ describe("origin trust", () => {
     expect(fetchImpl.mock.calls[0][1].credentials).toBe("include");
   });
 
+  it("recomputes the trusted set after configure()", async () => {
+    const fetchImpl = vi.fn(ok);
+    const c = makeClient(fetchImpl);
+
+    await c.get("https://p.test/x");
+    expect(fetchImpl.mock.calls[0][1].credentials).toBe("omit");
+
+    c.configure({ allowedOrigins: ["https://p.test"] });
+    await c.get("https://p.test/x");
+    expect(fetchImpl.mock.calls[1][1].credentials).toBe("include");
+
+    c.configure({ allowedOrigins: [] });
+    await c.get("https://p.test/x");
+    expect(fetchImpl.mock.calls[2][1].credentials).toBe("omit");
+  });
+
+  it("honours a per-request allowedOrigins override", async () => {
+    const fetchImpl = vi.fn(ok);
+    const c = makeClient(fetchImpl);
+
+    await c.get("https://p.test/x", undefined, {
+      allowedOrigins: ["https://p.test"],
+    });
+
+    expect(fetchImpl.mock.calls[0][1].credentials).toBe("include");
+
+    // The override must not leak into the next request.
+    await c.get("https://p.test/x");
+    expect(fetchImpl.mock.calls[1][1].credentials).toBe("omit");
+  });
+
   it("rejects unknown HTTP methods", async () => {
     const c = makeClient(vi.fn(ok));
     await expect(c.request({ url: "https://a.test/x", method: "TRACE" })).rejects.toMatchObject({

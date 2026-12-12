@@ -9,9 +9,10 @@ export { wrapClient, buildCfgFromArgs, optionIndex, withOption, stableStringify 
 export { dedupe } from "./dedupe.js";
 export { cache } from "./cache.js";
 export { circuitBreaker, CircuitOpenError } from "./circuit-breaker.js";
-export { queue } from "./queue.js";
+export { queue, QueueOverflowError } from "./queue.js";
 export { trace, generateTraceparent } from "./trace.js";
 export { mock } from "./mock.js";
+export { metrics } from "./metrics.js";
 
 /**
  * Applies plugins left to right, each wrapping the client returned by the

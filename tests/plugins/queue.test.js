@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { queue } from "../../src/plugins/queue.js";
+import { queue, QueueOverflowError } from "../../src/plugins/queue.js";
 import { deferredFetch, jsonResponse, makeClient, ORIGIN, waitFor } from "../helpers.js";
 
 describe("plugin: queue", () => {
@@ -92,6 +92,36 @@ describe("plugin: queue", () => {
     await expect(client.get(`${ORIGIN}/a`)).rejects.toBeTruthy();
     expect(client.queue.active).toBe(0);
     await expect(client.get(`${ORIGIN}/b`)).rejects.toBeTruthy();
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
+  it("rejects with QueueOverflowError when maxQueue is full", async () => {
+    const { fetchImpl, pending } = deferredFetch(() => jsonResponse({ ok: true }));
+    const client = queue(makeClient(fetchImpl), { maxConcurrent: 1, maxQueue: 1 });
+    expect(client.queue.maxQueue).toBe(1);
+
+    const first = client.get(`${ORIGIN}/a`);
+    await waitFor(() => pending.length === 1);
+
+    const second = client.get(`${ORIGIN}/b`); // waits in the queue
+    await waitFor(() => client.queue.pending === 1);
+
+    const overflow = client.get(`${ORIGIN}/c`).catch((error) => error);
+    const error = await overflow;
+    expect(error).toBeInstanceOf(QueueOverflowError);
+    expect(error.name).toBe("QueueOverflowError");
+    expect(error.code).toBe("QUEUE_FULL");
+    expect(client.queue.pending).toBe(1);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+
+    pending[0].resolve();
+    await first;
+    await waitFor(() => pending.length === 2);
+    expect(client.queue.active).toBe(1);
+
+    pending[1].resolve();
+    await second;
+    expect(client.queue.active).toBe(0);
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 });
