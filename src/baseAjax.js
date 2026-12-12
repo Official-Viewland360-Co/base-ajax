@@ -88,6 +88,7 @@
       PARSE_ERROR: "PARSE_ERROR",
       INVALID_REQUEST: "INVALID_REQUEST",
       UNTRUSTED_ORIGIN: "UNTRUSTED_ORIGIN",
+      AUTH_ERROR: "AUTH_ERROR",
     });
 
     const SENSITIVE_KEY =
@@ -504,6 +505,9 @@
       }
       get isAborted() {
         return this.code === CODES.ABORTED;
+      }
+      get isAuth() {
+        return this.code === CODES.AUTH_ERROR;
       }
 
       toJSON() {
@@ -1098,7 +1102,16 @@
       /* ---------------- URL & trust ---------------- */
 
       function detectOrigin(settings) {
-        if (settings.origin) return settings.origin;
+        const explicit = settings.origin;
+        if (explicit) {
+          // Normalise to URL.origin so a trailing slash, path, default port or
+          // different casing cannot make the trusted-origin comparison fail.
+          try {
+            return new URL(explicit).origin;
+          } catch (e) {
+            return null;
+          }
+        }
         try {
           const origin = root.location && root.location.origin;
           return origin && origin !== "null" ? origin : null;
@@ -1348,7 +1361,19 @@
           if (settings.xRequestedWith && !headers["x-requested-with"]) {
             headers["x-requested-with"] = "XMLHttpRequest";
           }
-          const token = await resolveToken(job);
+          let token;
+          try {
+            token = await resolveToken(job);
+          } catch (cause) {
+            // A broken token provider is not a network failure: do not wrap it
+            // as NETWORK_ERROR (which would be retried) or lose the cause.
+            throw makeError(
+              job,
+              CODES.AUTH_ERROR,
+              "Could not resolve the authentication token",
+              { cause },
+            );
+          }
           if (token) {
             const auth = settings.auth;
             headers[String(auth.header).toLowerCase()] = auth.scheme
@@ -1718,10 +1743,20 @@
       }
 
       function currentConfig() {
+        // Return a defensive copy: mutating `getConfig()` must never change the
+        // live configuration behind the caller's back.
         return {
           ...config,
+          headers: { ...config.headers },
+          allowedOrigins: [...(config.allowedOrigins || [])],
+          methodOverrideMethods: [...(config.methodOverrideMethods || [])],
           auth: { ...config.auth },
-          retry: { ...config.retry },
+          retry: {
+            ...config.retry,
+            methods: [...(config.retry.methods || [])],
+            statuses: [...(config.retry.statuses || [])],
+          },
+          csrf: { ...config.csrf },
         };
       }
 

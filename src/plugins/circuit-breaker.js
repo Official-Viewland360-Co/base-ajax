@@ -31,7 +31,13 @@ export function circuitBreaker(client, options = {}) {
   const cooldownMs = typeof options.cooldownMs === "number" ? options.cooldownMs : 30_000;
   const shouldCount = options.shouldCount || ((error) => !error.isAborted);
   const notify = (name, payload) => {
-    if (typeof options[name] === "function") options[name](payload);
+    if (typeof options[name] !== "function") return;
+    try {
+      options[name](payload);
+    } catch (e) {
+      // Observer callbacks must never replace the request error or leave the
+      // breaker in an inconsistent state.
+    }
   };
 
   let state = "closed";

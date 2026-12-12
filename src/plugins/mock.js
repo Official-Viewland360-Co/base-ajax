@@ -15,7 +15,8 @@ function matches(handler, req) {
  * const client = BaseAjax.createClient({
  *   origin: "https://a.test",
  *   transport: mock([
- *     { match: "/users/1", response: { body: { id: 1 } } },
+ *     // String matches see the *resolved* absolute URL.
+ *     { match: "https://a.test/users/1", response: { body: { id: 1 } } },
  *     { match: /\/users\/\d+/, response: (req) => ({ body: { url: req.url } }) },
  *   ]),
  * });

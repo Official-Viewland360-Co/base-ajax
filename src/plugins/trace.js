@@ -27,6 +27,16 @@ function findHeaderKey(headers, name) {
   return Object.keys(headers).find((key) => key.toLowerCase() === target) || null;
 }
 
+/** Observer callbacks must not break the request. */
+function safeCall(fn, value) {
+  if (typeof fn !== "function") return;
+  try {
+    fn(value);
+  } catch (e) {
+    /* ignore */
+  }
+}
+
 /**
  * Injects a W3C `traceparent` header into every request so browser calls can
  * be stitched to server traces (OpenTelemetry, Tempo, Jaeger, ...).
@@ -50,11 +60,11 @@ export function trace(client, options = {}) {
     const headers = { ...(base.headers || {}) };
     if (!findHeaderKey(headers, headerName)) {
       const value = getValue();
-      if (!TRACEPARENT.test(value) && options.validate !== false && typeof options.onInvalid === "function") {
-        options.onInvalid(value);
+      if (!TRACEPARENT.test(value) && options.validate !== false) {
+        safeCall(options.onInvalid, value);
       }
       headers[headerName] = value;
-      if (typeof options.onTrace === "function") options.onTrace(value);
+      safeCall(options.onTrace, value);
     }
     return originalFn(...withOption(args, index, { ...base, headers }));
   };

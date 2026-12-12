@@ -20,6 +20,20 @@ describe("origin trust", () => {
     expect(fetchImpl.mock.calls[0][1].headers.authorization).toBe("Bearer secret");
   });
 
+  it("normalises an explicit origin before trusting it", async () => {
+    for (const origin of [
+      "https://a.test/",
+      "https://a.test/api",
+      "HTTPS://A.TEST:443",
+    ]) {
+      const fetchImpl = vi.fn(ok);
+      const c = makeClient(fetchImpl, { origin });
+      await c.get("/x", undefined, { token: "secret", withAuth: true });
+      expect(fetchImpl.mock.calls[0][1].headers.authorization).toBe("Bearer secret");
+      expect(fetchImpl.mock.calls[0][1].credentials).toBe("include");
+    }
+  });
+
   it("trusts extra allowedOrigins", async () => {
     const fetchImpl = vi.fn(ok);
     const c = makeClient(fetchImpl, { allowedOrigins: ["https://p.test"] });

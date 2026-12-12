@@ -198,13 +198,11 @@
           return BaseAjax.compose(
             BaseAjax.createClient(baseOptions()),
             function (c) {
-              return BaseAjax.queue(c, { maxConcurrent: 4 });
-            },
-            function (c) {
-              return BaseAjax.dedupe(c);
-            },
-            function (c) {
-              return BaseAjax.cache(c, { ttl: 30000 });
+              return BaseAjax.trace(c, {
+                onTrace: function (value) {
+                  lastTraceparent = value;
+                },
+              });
             },
             function (c) {
               return BaseAjax.circuitBreaker(c, {
@@ -213,11 +211,13 @@
               });
             },
             function (c) {
-              return BaseAjax.trace(c, {
-                onTrace: function (value) {
-                  lastTraceparent = value;
-                },
-              });
+              return BaseAjax.queue(c, { maxConcurrent: 4 });
+            },
+            function (c) {
+              return BaseAjax.dedupe(c);
+            },
+            function (c) {
+              return BaseAjax.cache(c, { ttl: 30000 });
             },
           );
         }

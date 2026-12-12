@@ -21,6 +21,7 @@ import type {
   CacheHandle,
   CircuitBreakerHandle,
   QueueHandle,
+  QueuedClient,
   WrappedClient,
 } from "base-ajax/all";
 
@@ -56,5 +57,17 @@ describe("combined entry types", () => {
     expectTypeOf(wrapped.queue).toEqualTypeOf<QueueHandle | undefined>();
     expectTypeOf(wrapped.circuitBreaker).toEqualTypeOf<CircuitBreakerHandle | undefined>();
     expectTypeOf(client.get<{ id: number }>("/users")).toEqualTypeOf<Promise<{ id: number }>>();
+  });
+
+  it("queue exposes the priority hint on every request method", () => {
+    const queued = queue(createClient(), { maxConcurrent: 2 });
+
+    expectTypeOf(queued).toEqualTypeOf<QueuedClient>();
+    expectTypeOf(queued.get<unknown>("/x", undefined, { priority: 10 })).toEqualTypeOf<
+      Promise<unknown>
+    >();
+    expectTypeOf(queued.request<unknown>({ url: "/x", priority: 1 })).toEqualTypeOf<
+      Promise<unknown>
+    >();
   });
 });

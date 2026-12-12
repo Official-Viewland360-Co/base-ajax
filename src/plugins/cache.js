@@ -32,6 +32,16 @@ export function cache(client, options = {}) {
     const cfg = buildCfgFromArgs(method, args);
     if (!methods.has(String(cfg.method || "GET").toUpperCase())) return originalFn(...args);
 
+    // `bustCache` (and the legacy `cache: false`) must bypass this in-memory
+    // cache too, and must not replace the stored entry.
+    if (cfg.bustCache || cfg.cache === false) {
+      try {
+        return Promise.resolve(originalFn(...args));
+      } catch (error) {
+        return Promise.reject(error);
+      }
+    }
+
     const key = keyFn(cfg);
     const now = Date.now();
     const hit = store.get(key);

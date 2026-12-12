@@ -263,7 +263,7 @@ console.log(
 
 خطاهای کتابخانه از نوع `ApiError` هستند. فیلدهای اصلی آن `code`، `status`، `statusText`، `data`، `headers`، `url`، `method`، `correlationId`، `attempts` و `cause` هستند. `response` نام مستعار قدیمی `data` است.
 
-برای تشخیص خطا از `isApiError(error)` یا `error instanceof ApiError` استفاده کنید. ویژگی‌های کمکی `isHttp`، `isTimeout`، `isNetwork` و `isAborted` نوع خطا را مشخص می‌کنند. `toJSON()` خلاصه‌ای از خطا برمی‌گرداند و بدنه پاسخ را در خروجی قرار نمی‌دهد.
+برای تشخیص خطا از `isApiError(error)` یا `error instanceof ApiError` استفاده کنید. ویژگی‌های کمکی `isHttp`، `isTimeout`، `isNetwork`، `isAborted` و `isAuth` نوع خطا را مشخص می‌کنند. `toJSON()` خلاصه‌ای از خطا برمی‌گرداند و بدنه پاسخ را در خروجی قرار نمی‌دهد.
 
 کدهای خطا:
 
@@ -276,6 +276,7 @@ console.log(
 | `PARSE_ERROR`      | بدنه پاسخ JSON معتبر نیست                           |
 | `INVALID_REQUEST`  | تنظیمات، URL، transport یا بدنه درخواست نامعتبر است |
 | `UNTRUSTED_ORIGIN` | ارسال اعتبارنامه به origin غیرمجاز درخواست شده است  |
+| `AUTH_ERROR`       | دریافت توکن از `auth.getToken` شکست خورده است       |
 
 برای تغییر معیار پذیرش status از `validateStatus(status)` استفاده کنید. مقدار پیش‌فرض statusهای 200 تا 299 را می‌پذیرد.
 
@@ -426,16 +427,16 @@ const testApi = createClient({
 
 ### ترکیب پلاگین‌ها
 
-`compose(client, ...plugins)` پلاگین‌ها را از چپ به راست اعمال می‌کند. پلاگین اول بیرونی‌ترین لایه است؛ بنابراین ترتیب می‌تواند رفتار و محدوده اثر هر پلاگین را تغییر دهد.
+`compose(client, ...plugins)` پلاگین‌ها را از چپ به راست اعمال می‌کند و هر پلاگین دور clientِ خروجی پلاگین قبلی را می‌گیرد؛ بنابراین **آخرین** پلاگین بیرونی‌ترین لایه است و اولین کسی است که درخواست را می‌بیند. ترتیب پیشنهادی از بیرون به داخل `cache → dedupe → queue → circuitBreaker → trace` است؛ پس در فراخوانی `compose` برعکس (داخلی‌ترین اول) نوشته می‌شوند:
 
 ```js
 const enhancedApi = compose(
   api,
+  (client) => trace(client),
+  (client) => circuitBreaker(client, { failureThreshold: 5 }),
   (client) => queue(client, { maxConcurrent: 4 }),
   (client) => dedupe(client),
   (client) => cache(client, { ttl: 30_000 }),
-  (client) => circuitBreaker(client, { failureThreshold: 5 }),
-  (client) => trace(client),
 );
 ```
 

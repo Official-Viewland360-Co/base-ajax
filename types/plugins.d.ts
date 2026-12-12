@@ -87,6 +87,18 @@ export interface QueuedRequestOptions extends RequestOptions {
   priority?: number;
 }
 
+/** Client returned by `queue()`, whose request methods accept `priority`. */
+export interface QueuedClient extends WrappedClient {
+  request<T = unknown>(options: QueuedRequestOptions | string): Promise<T>;
+  get<T = unknown>(url: string, params?: unknown, options?: QueuedRequestOptions): Promise<T>;
+  head<T = unknown>(url: string, params?: unknown, options?: QueuedRequestOptions): Promise<T>;
+  post<T = unknown>(url: string, data?: unknown, options?: QueuedRequestOptions): Promise<T>;
+  put<T = unknown>(url: string, data?: unknown, options?: QueuedRequestOptions): Promise<T>;
+  patch<T = unknown>(url: string, data?: unknown, options?: QueuedRequestOptions): Promise<T>;
+  delete<T = unknown>(url: string, data?: unknown, options?: QueuedRequestOptions): Promise<T>;
+  options<T = unknown>(url: string, options?: QueuedRequestOptions): Promise<T>;
+}
+
 export interface TraceOptions {
   headerName?: string;
   getTraceparent?: () => string;
@@ -138,7 +150,7 @@ export declare function circuitBreaker(
   client: BaseAjaxClient,
   options?: CircuitBreakerOptions,
 ): WrappedClient;
-export declare function queue(client: BaseAjaxClient, options?: QueueOptions): WrappedClient;
+export declare function queue(client: BaseAjaxClient, options?: QueueOptions): QueuedClient;
 export declare function trace(client: BaseAjaxClient, options?: TraceOptions): WrappedClient;
 export declare function mock(handlers?: MockHandler[]): TransportFunction;
 export declare function generateTraceparent(): string;

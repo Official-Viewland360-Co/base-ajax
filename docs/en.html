@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>BaseAjax â€” Complete Documentation and Reference Guide</title>
+    <title>BaseAjax — Complete Documentation and Reference Guide</title>
     <meta
       name="description"
       content="Complete BaseAjax documentation: a dependency-free HTTP client with fetch/XHR/jQuery transports, auth, CSRF, retry, interceptors and a plugin layer (cache, dedupe, queue, circuit breaker, trace, mock)."
@@ -396,7 +396,7 @@
          `grid-template-rows: 1fr -> 0fr` animates to the *real* content height,
          so nothing is ever clipped and a closed group takes exactly zero space
          (no leftover gap, no hard-coded cap). This only works when the panel has
-         a single explicit grid *track* that holds every link â€” hence `.gl-inner`
+         a single explicit grid *track* that holds every link — hence `.gl-inner`
          wraps the links, keeping them in one row instead of implicit rows. */
       .nav .group-links {
         display: grid;
@@ -1158,7 +1158,7 @@
     <header class="topbar">
       <a class="brand" href="#overview">
         <span class="brand-mark">A</span>
-        BaseAjax <small>v2.0.0</small>
+        BaseAjax <small>v2.0.1</small>
       </a>
       <span class="spacer"></span>
       <label class="search" for="navSearch">
@@ -1166,22 +1166,22 @@
           id="navSearch"
           type="search"
           autocomplete="off"
-          placeholder="Search the docsâ€¦"
+          placeholder="Search the docs…"
           aria-label="Search the table of contents"
         />
         <span class="hint">/</span>
       </label>
-      <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle theme" title="Toggle theme">â—</button>
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle theme" title="Toggle theme">◐</button>
       <button
         class="icon-btn lang-btn"
         id="langToggle"
         type="button"
         aria-label="Switch to Persian"
-        title="Ù†Ù…Ø§ÛŒØ´ Ù†Ø³Ø®Ù‡Ù” ÙØ§Ø±Ø³ÛŒ"
+        title="نمایش نسخهٔ فارسی"
       >
         FA
       </button>
-      <button class="icon-btn" id="navToggle" type="button" aria-label="Menu" title="Menu">â˜°</button>
+      <button class="icon-btn" id="navToggle" type="button" aria-label="Menu" title="Menu">☰</button>
     </header>
 
     <div class="layout">
@@ -1260,7 +1260,7 @@
       <main id="main">
         <section id="overview">
           <div class="hero">
-            <h1>BaseAjax â€” Complete Documentation</h1>
+            <h1>BaseAjax — Complete Documentation</h1>
             <p class="tagline">
               A lightweight, secure HTTP client for JavaScript with no runtime dependencies. It ships
               with three ready-made transports (<code>fetch</code>, <code>XHR</code>,
@@ -1269,16 +1269,16 @@
               breaker, trace and mock).
             </p>
             <div class="chips">
-              <span class="chip">Version <b>2.0.0</b></span>
+              <span class="chip">Version <b>2.0.1</b></span>
               <span class="chip">Runtime dependencies <b>zero</b></span>
               <span class="chip">Output <b>ESM / CJS / UMD</b></span>
-              <span class="chip">Node <b>â‰¥ 18</b></span>
+              <span class="chip">Node <b>≥ 18</b></span>
             </div>
           </div>
 
           <div class="cards">
             <div class="card">
-              <span class="ico">ðŸ”Œ</span>
+              <span class="ico">🔌</span>
               <h3>Three transports, one contract</h3>
               <p>
                 <code>fetch</code>, <code>XMLHttpRequest</code> and <code>jQuery.ajax</code> all sit
@@ -1286,7 +1286,7 @@
               </p>
             </div>
             <div class="card">
-              <span class="ico">ðŸ›¡ï¸</span>
+              <span class="ico">🛡️</span>
               <h3>Secure by default</h3>
               <p>
                 Only <code>http/https</code> is allowed, credentials are never sent to an unknown
@@ -1295,7 +1295,7 @@
               </p>
             </div>
             <div class="card">
-              <span class="ico">ðŸ§©</span>
+              <span class="ico">🧩</span>
               <h3>Pure plugins</h3>
               <p>
                 Every plugin is a <code>(client, options) =&gt; client</code> function. The original
@@ -1303,7 +1303,7 @@
               </p>
             </div>
             <div class="card">
-              <span class="ico">ðŸ”</span>
+              <span class="ico">🔁</span>
               <h3>Resilience</h3>
               <p>
                 Retry with exponential backoff and jitter, respect for <code>Retry-After</code>, a
@@ -1311,7 +1311,7 @@
               </p>
             </div>
             <div class="card">
-              <span class="ico">ðŸ”</span>
+              <span class="ico">🔍</span>
               <h3>Observable</h3>
               <p>
                 Structured JSON logging, a <code>correlationId</code> on every request, and the
@@ -1319,7 +1319,7 @@
               </p>
             </div>
             <div class="card">
-              <span class="ico">ðŸ§ª</span>
+              <span class="ico">🧪</span>
               <h3>Testable</h3>
               <p>
                 The <code>mock(handlers)</code> function builds a fully offline transport, so you
@@ -1368,7 +1368,7 @@ const users = await api.get("/users", { page: 1, active: true });
                 </tr>
                 <tr>
                   <td>Request</td>
-                  <td><code>get</code> Â· <code>post</code> Â· <code>request</code></td>
+                  <td><code>get</code> · <code>post</code> · <code>request</code></td>
                   <td>A short method, or a full options object</td>
                 </tr>
                 <tr>
@@ -1502,7 +1502,7 @@ yarn add base-ajax</code></pre>
           <div class="code">
             <div class="code-head"><span class="lang">bash</span><span class="title">build</span><span class="spacer"></span></div>
             <pre><code>npm install
-npm run build      # rollup -c â†’ every file in dist/
+npm run build      # rollup -c → every file in dist/
 npm test           # vitest run
 npm run verify     # typecheck + type tests + coverage + build + export check</code></pre>
           </div>
@@ -1559,13 +1559,13 @@ npm run verify     # typecheck + type tests + coverage + build + export check</c
 
           <div class="code">
             <div class="code-head"><span class="lang">js</span><span class="title">Four import styles</span><span class="spacer"></span></div>
-            <pre><code>// 1) ESM â€” core
+            <pre><code>// 1) ESM — core
 import BaseAjax, { ApiError, isApiError, createClient, transports, CODES, VERSION } from "base-ajax";
 
-// 2) ESM â€” plugins
+// 2) ESM — plugins
 import { cache, compose, dedupe } from "base-ajax/plugins";
 
-// 3) ESM â€” everything together
+// 3) ESM — everything together
 import BaseAjax, { cache, compose, createClient } from "base-ajax/all";
 
 // 4) CommonJS
@@ -1620,7 +1620,7 @@ const { cache, compose } = require("base-ajax/plugins");</code></pre>
                 <tr>
                   <td><code>VERSION</code></td>
                   <td>string</td>
-                  <td>The current version (<code>"2.0.0"</code>)</td>
+                  <td>The current version (<code>"2.0.1"</code>)</td>
                 </tr>
               </tbody>
             </table>
@@ -1704,7 +1704,7 @@ const { cache, compose } = require("base-ajax/plugins");</code></pre>
                   <td>Builds a custom plugin</td>
                 </tr>
                 <tr>
-                  <td><code>buildCfgFromArgs</code> Â· <code>optionIndex</code> Â· <code>withOption</code></td>
+                  <td><code>buildCfgFromArgs</code> · <code>optionIndex</code> · <code>withOption</code></td>
                   <td>helper functions</td>
                   <td>Rebuild the config and place options back into the arguments</td>
                 </tr>
@@ -1752,7 +1752,7 @@ const { cache, compose } = require("base-ajax/plugins");</code></pre>
                 <tr>
                   <td><code>plugins.umd.js</code></td>
                   <td><code>window.BaseAjaxPlugins</code></td>
-                  <td><code>cache</code>, <code>dedupe</code>, <code>queue</code>, â€¦</td>
+                  <td><code>cache</code>, <code>dedupe</code>, <code>queue</code>, …</td>
                 </tr>
               </tbody>
             </table>
@@ -1839,13 +1839,13 @@ try {
 
 export const client = compose(
   api,
+  (c) =&gt; trace(c),
   (c) =&gt; queue(c, { maxConcurrent: 4 }),
   (c) =&gt; dedupe(c),
   (c) =&gt; cache(c, { ttl: 30_000, staleWhileRevalidate: true }),
-  (c) =&gt; trace(c),
 );
 
-// Two identical calls â‡’ one network request
+// Two identical calls ⇒ one network request
 const [a, b] = await Promise.all([client.get("/users"), client.get("/users")]);</code></pre>
               </div>
             </li>
@@ -1904,7 +1904,7 @@ await secure.get("/profile");   // Authorization: Bearer &lt;token&gt;</code></p
                 <tr>
                   <td><code>request</code></td>
                   <td><code>(options | urlString)</code></td>
-                  <td>â€”</td>
+                  <td>—</td>
                   <td>Promise&lt;data | response&gt;</td>
                 </tr>
                 <tr>
@@ -1946,13 +1946,13 @@ await secure.get("/profile");   // Authorization: Bearer &lt;token&gt;</code></p
                 <tr>
                   <td><code>options</code></td>
                   <td><code>(url, options?)</code></td>
-                  <td>â€”</td>
+                  <td>—</td>
                   <td>Promise&lt;data&gt;</td>
                 </tr>
                 <tr>
                   <td><code>callAPI</code></td>
                   <td><code>(url, method?, data?, options?, token?)</code></td>
-                  <td>â€”</td>
+                  <td>—</td>
                   <td>Promise&lt;data&gt;</td>
                 </tr>
               </tbody>
@@ -1975,7 +1975,7 @@ await secure.get("/profile");   // Authorization: Bearer &lt;token&gt;</code></p
             <div class="code-head"><span class="lang">js</span><span class="title">Every shape the short methods accept</span><span class="spacer"></span></div>
             <pre><code>// GET: the second argument becomes a query string
 await api.get("/users", { page: 2, tags: ["a", "b"], active: true, empty: null });
-// â†’ /users?page=2&amp;tags=a&amp;tags=b&amp;active=true   (null and undefined are dropped)
+// → /users?page=2&amp;tags=a&amp;tags=b&amp;active=true   (null and undefined are dropped)
 
 // HEAD: there is no body; you need fullResponse to see the headers
 const { headers, status } = await api.head("/files/report.pdf", undefined, {
@@ -2155,12 +2155,12 @@ await api.post("/users", { name: "Ada" });</code></pre>
             <div class="code-head"><span class="lang">js</span><span class="title">Query in practice</span><span class="spacer"></span></div>
             <pre><code>await api.get("/search", {
   q: "base ajax",
-  tags: ["http", "client"],        // â†’ tags=http&amp;tags=client
-  from: new Date("2026-01-01"),    // â†’ from=2026-01-01T00:00:00.000Z
-  filter: { role: "admin" },       // â†’ filter=%7B%22role%22%3A%22admin%22%7D
-  page: 3,                         // â†’ page=3
+  tags: ["http", "client"],        // → tags=http&amp;tags=client
+  from: new Date("2026-01-01"),    // → from=2026-01-01T00:00:00.000Z
+  filter: { role: "admin" },       // → filter=%7B%22role%22%3A%22admin%22%7D
+  page: 3,                         // → page=3
   skip: null,                      // dropped
-  flag: true,                      // â†’ flag=true
+  flag: true,                      // → flag=true
 });
 
 // URLSearchParams and plain strings work too
@@ -2168,10 +2168,10 @@ await api.get("/search", new URLSearchParams([["a", "1"], ["a", "2"]]));
 await api.get("/search", "?a=1&amp;b=2");
 
 // params and data are merged for GET
-await api.get("/search", { a: 1 }, { params: { b: 2 } }); // â†’ ?a=1&amp;b=2
+await api.get("/search", { a: 1 }, { params: { b: 2 } }); // → ?a=1&amp;b=2
 
 // cache buster
-await api.get("/config", undefined, { bustCache: true }); // â†’ ?_=1767225600000</code></pre>
+await api.get("/config", undefined, { bustCache: true }); // → ?_=1767225600000</code></pre>
           </div>
 
 
@@ -2217,11 +2217,11 @@ await api.get("/config", undefined, { bustCache: true }); // â†’ ?_=1767225
                 <tr>
                   <td><code>null</code> / <code>undefined</code></td>
                   <td>No body is sent</td>
-                  <td>â€”</td>
+                  <td>—</td>
                 </tr>
                 <tr>
                   <td>Function or Symbol</td>
-                  <td>â€”</td>
+                  <td>—</td>
                   <td>Throws <code>INVALID_REQUEST</code></td>
                 </tr>
               </tbody>
@@ -2274,7 +2274,7 @@ await api.post("/jobs/42/start");</code></pre>
           </h2>
           <p>
             Settings are applied in three layers, each sitting on top of the previous one: the
-            <strong>library defaults</strong> â† the <strong>client settings</strong> â† the
+            <strong>library defaults</strong> ← the <strong>client settings</strong> ← the
             <strong>settings of the individual request</strong>. Nested keys (<code>retry</code>,
             <code>auth</code>, <code>csrf</code>) are merged shallowly rather than replaced outright.
           </p>
@@ -2352,12 +2352,12 @@ await api.get("/x", undefined, {
                 <tr>
                   <td><code>responseType</code></td>
                   <td><code>"auto"</code></td>
-                  <td><code>auto</code> Â· <code>json</code> Â· <code>text</code> Â· <code>blob</code> Â· <code>arraybuffer</code></td>
+                  <td><code>auto</code> · <code>json</code> · <code>text</code> · <code>blob</code> · <code>arraybuffer</code></td>
                 </tr>
                 <tr>
                   <td><code>transport</code></td>
                   <td><code>"auto"</code></td>
-                  <td><code>auto</code> Â· <code>fetch</code> Â· <code>xhr</code> Â· <code>jquery</code> or a custom function</td>
+                  <td><code>auto</code> · <code>fetch</code> · <code>xhr</code> · <code>jquery</code> or a custom function</td>
                 </tr>
                 <tr>
                   <td><code>fetch</code></td>
@@ -2407,7 +2407,7 @@ await api.get("/x", undefined, {
                 </tr>
                 <tr>
                   <td><code>idempotencyKey</code></td>
-                  <td>â€”</td>
+                  <td>—</td>
                   <td>A string or <code>true</code> (generated); becomes the <code>Idempotency-Key</code> header</td>
                 </tr>
                 <tr>
@@ -2417,13 +2417,13 @@ await api.get("/x", undefined, {
                 </tr>
                 <tr>
                   <td><code>validateStatus(status)</code></td>
-                  <td><code>200â€“299</code></td>
+                  <td><code>200–299</code></td>
                   <td>Decides which statuses count as success</td>
                 </tr>
                 <tr>
                   <td><code>methodOverride</code></td>
                   <td><code>"header"</code></td>
-                  <td><code>false</code> Â· <code>"header"</code> Â· <code>"body"</code></td>
+                  <td><code>false</code> · <code>"header"</code> · <code>"body"</code></td>
                 </tr>
                 <tr>
                   <td><code>methodOverrideHeader</code></td>
@@ -2443,7 +2443,7 @@ await api.get("/x", undefined, {
                 <tr>
                   <td><code>logLevel</code></td>
                   <td><code>"warn"</code></td>
-                  <td><code>debug</code> Â· <code>info</code> Â· <code>warn</code> Â· <code>error</code> Â· <code>silent</code></td>
+                  <td><code>debug</code> · <code>info</code> · <code>warn</code> · <code>error</code> · <code>silent</code></td>
                 </tr>
                 <tr>
                   <td><code>logger</code></td>
@@ -2452,18 +2452,18 @@ await api.get("/x", undefined, {
                 </tr>
                 <tr>
                   <td><code>retry</code></td>
-                  <td><code>{ count: 0, â€¦ }</code></td>
-                  <td>The retry policy; a number or <code>false</code> is accepted too â€” <a href="#retry">retry section</a></td>
+                  <td><code>{ count: 0, … }</code></td>
+                  <td>The retry policy; a number or <code>false</code> is accepted too — <a href="#retry">retry section</a></td>
                 </tr>
                 <tr>
                   <td><code>auth</code></td>
-                  <td><code>{ mode: "cookie", â€¦ }</code></td>
-                  <td>Authentication settings â€” <a href="#auth">auth section</a></td>
+                  <td><code>{ mode: "cookie", … }</code></td>
+                  <td>Authentication settings — <a href="#auth">auth section</a></td>
                 </tr>
                 <tr>
                   <td><code>csrf</code></td>
-                  <td><code>{ cookieName: "XSRF-TOKEN", â€¦ }</code></td>
-                  <td>CSRF settings â€” <a href="#csrf">CSRF section</a></td>
+                  <td><code>{ cookieName: "XSRF-TOKEN", … }</code></td>
+                  <td>CSRF settings — <a href="#csrf">CSRF section</a></td>
                 </tr>
               </tbody>
             </table>
@@ -2544,7 +2544,7 @@ await api.get("/x", undefined, {
                   <td>Extra query and the request body</td>
                 </tr>
                 <tr>
-                  <td><code>fullResponse</code> Â· <code>responseType</code> Â· <code>timeout</code> Â· <code>retry</code></td>
+                  <td><code>fullResponse</code> · <code>responseType</code> · <code>timeout</code> · <code>retry</code></td>
                   <td>Override the client's behaviour for this request</td>
                 </tr>
               </tbody>
@@ -2583,7 +2583,7 @@ await api.get("/x", undefined, {
                 </tr>
                 <tr>
                   <td><code>setToken(token)</code></td>
-                  <td>â€”</td>
+                  <td>—</td>
                   <td>Stores the token according to <code>auth.mode</code></td>
                 </tr>
                 <tr>
@@ -2593,13 +2593,13 @@ await api.get("/x", undefined, {
                 </tr>
                 <tr>
                   <td><code>clearToken()</code></td>
-                  <td>â€”</td>
+                  <td>—</td>
                   <td>Removes the token</td>
                 </tr>
                 <tr>
                   <td><code>version</code></td>
                   <td>string</td>
-                  <td><code>"2.0.0"</code></td>
+                  <td><code>"2.0.1"</code></td>
                 </tr>
               </tbody>
             </table>
@@ -2722,7 +2722,7 @@ const res = await api.get("/users", { page: 1 });
 console.log(res.status);        // 200
 console.log(res.headers["content-type"]);
 console.log(res.attempts);      // 1
-console.log(res.correlationId); // e.g. "3f1câ€¦"
+console.log(res.correlationId); // e.g. "3f1c…"
 
 // For a single request only
 const one = await api.get("/users/42", undefined, { fullResponse: true });</code></pre>
@@ -2758,7 +2758,7 @@ const one = await api.get("/users/42", undefined, { fullResponse: true });</code
                 <tr>
                   <td><code>"json"</code></td>
                   <td>Always parses JSON</td>
-                  <td>Object / array; invalid JSON â‡’ <code>PARSE_ERROR</code></td>
+                  <td>Object / array; invalid JSON ⇒ <code>PARSE_ERROR</code></td>
                 </tr>
                 <tr>
                   <td><code>"text"</code></td>
@@ -2797,10 +2797,10 @@ URL.revokeObjectURL(url);
 // Read the bytes
 const buffer = await api.get("/files/raw", undefined, { responseType: "arraybuffer" });
 
-// 204 / 205 â†’ data === null
+// 204 / 205 → data === null
 await api.delete("/users/42");
 
-// Empty body â†’ null (no error)
+// Empty body → null (no error)
 const empty = await api.get("/maybe-empty");   // null
 
 // HEAD is always null (there is no body)
@@ -2903,7 +2903,7 @@ await api.head("/files/big.bin");</code></pre>
                   <td>The underlying error (a fetch error or <code>JSON.parse</code>, say)</td>
                 </tr>
                 <tr>
-                  <td><code>isHttp</code> Â· <code>isTimeout</code> Â· <code>isNetwork</code> Â· <code>isAborted</code></td>
+                  <td><code>isHttp</code> · <code>isTimeout</code> · <code>isNetwork</code> · <code>isAborted</code></td>
                   <td>boolean</td>
                   <td>Helper getters for quickly classifying the error</td>
                 </tr>
@@ -2943,7 +2943,7 @@ await api.head("/files/big.bin");</code></pre>
                 </tr>
                 <tr>
                   <td><code>NETWORK_ERROR</code></td>
-                  <td>The transport rejects (connection loss, DNS, CORS, â€¦)</td>
+                  <td>The transport rejects (connection loss, DNS, CORS, …)</td>
                   <td>If <code>retry.onNetworkError</code> is on</td>
                 </tr>
                 <tr>
@@ -2966,6 +2966,11 @@ await api.head("/files/big.bin");</code></pre>
                   <td>Sending a token, or <code>withAuth: true</code>, to a disallowed origin</td>
                   <td>No</td>
                 </tr>
+                <tr>
+                  <td><code>AUTH_ERROR</code></td>
+                  <td>The token provider (<code>auth.getToken</code>) threw or rejected</td>
+                  <td>No</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -2975,8 +2980,8 @@ await api.head("/files/big.bin");</code></pre>
           </h3>
           <p>
             For HTTP errors the message is extracted from the response body in this order:
-            <code>data.error</code> (when it is a string) â† <code>data.error.message</code> â†
-            <code>data.message</code> â† a short excerpt (at most 200 characters and not HTML) â† the
+            <code>data.error</code> (when it is a string) ← <code>data.error.message</code> ←
+            <code>data.message</code> ← a short excerpt (at most 200 characters and not HTML) ← the
             built-in hint for that status.
           </p>
           <div class="table-wrap">
@@ -3091,7 +3096,7 @@ const maybe = await api.get("/users/999", undefined, {
                 <tr>
                   <td><code>"storage"</code></td>
                   <td><code>localStorage</code> or <code>sessionStorage</code> (or <code>storageArea</code>)</td>
-                  <td>Persistence across reloads â€” at the cost of XSS exposure</td>
+                  <td>Persistence across reloads — at the cost of XSS exposure</td>
                 </tr>
               </tbody>
             </table>
@@ -3125,7 +3130,7 @@ const maybe = await api.get("/users/999", undefined, {
                 <tr>
                   <td><code>mode</code></td>
                   <td><code>"cookie"</code></td>
-                  <td><code>none</code> Â· <code>cookie</code> Â· <code>memory</code> Â· <code>storage</code></td>
+                  <td><code>none</code> · <code>cookie</code> · <code>memory</code> · <code>storage</code></td>
                 </tr>
                 <tr>
                   <td><code>header</code></td>
@@ -3209,10 +3214,10 @@ api.clearToken();
 const saved = createClient({
   auth: { mode: "storage", storage: "session", storageKey: "app.token" },
 });
-saved.setToken(login.accessToken); // sessionStorage.setItem("app.token", â€¦)
+saved.setToken(login.accessToken); // sessionStorage.setItem("app.token", …)
 saved.clearToken();                // sessionStorage.removeItem("app.token")
 
-// 3) An HttpOnly cookie (the default) â€” no Authorization header is added
+// 3) An HttpOnly cookie (the default) — no Authorization header is added
 const cookieApi = createClient({ baseURL: "https://api.example.com" });
 await cookieApi.get("/me");        // credentials: "include" (a trusted origin)
 
@@ -3255,7 +3260,7 @@ legacy.setToken("KEY123");        // X-Api-Key: KEY123  (no prefix)</code></pre>
                   <td>No token is sent (for public endpoints)</td>
                 </tr>
                 <tr>
-                  <td><code>token: "â€¦"</code></td>
+                  <td><code>token: "…"</code></td>
                   <td>That token is used and wins over the client's source</td>
                 </tr>
                 <tr>
@@ -3294,7 +3299,7 @@ await api.get("/webhook", undefined, {
             </p>
           </div>
           <h3 id="auth-refresh">
-            Automatic token refresh (401 â†’ refresh â†’ retry)
+            Automatic token refresh (401 → refresh → retry)
             <a class="anchor" href="#auth-refresh" aria-label="Link">#</a>
           </h3>
           <p>If a <code>401</code> comes back and either <code>auth.refresh</code> or <code>auth.refreshUrl</code> is configured:</p>
@@ -3319,7 +3324,7 @@ const api = createClient({
         refreshToken: readRefreshToken(),
       });
       writeRefreshToken(res.refreshToken);
-      return res.accessToken;        // a string â‡’ it gets stored
+      return res.accessToken;        // a string ⇒ it gets stored
     },
     onUnauthorized(error, client) {
       router.push("/login");         // a safe sign-out
@@ -3390,7 +3395,7 @@ await api.post("/auth/login", credentials, { skipRefresh: true });</code></pre>
                 <tr>
                   <td><code>csrf.metaName</code></td>
                   <td><code>"csrf-token"</code></td>
-                  <td>The alternative meta tag name (<code>&lt;meta name="csrf-token" content="â€¦"&gt;</code>)</td>
+                  <td>The alternative meta tag name (<code>&lt;meta name="csrf-token" content="…"&gt;</code>)</td>
                 </tr>
               </tbody>
             </table>
@@ -3418,7 +3423,7 @@ await api.post("/orders", payload, {
 
           <div class="code">
             <div class="code-head"><span class="lang">html</span><span class="title">The meta tag source</span><span class="spacer"></span></div>
-            <pre><code>&lt;meta name="csrf-token" content="eyJhbGciOiâ€¦"&gt;</code></pre>
+            <pre><code>&lt;meta name="csrf-token" content="eyJhbGciOi…"&gt;</code></pre>
           </div>
 
           <div class="note">
@@ -3467,7 +3472,7 @@ await api.post("/orders", payload, {
                 <tr>
                   <td>Token header (<code>auth</code>)</td>
                   <td>Sent</td>
-                  <td>Not sent; <code>token</code> or <code>withAuth: true</code> â‡’ <code>UNTRUSTED_ORIGIN</code> error</td>
+                  <td>Not sent; <code>token</code> or <code>withAuth: true</code> ⇒ <code>UNTRUSTED_ORIGIN</code> error</td>
                 </tr>
                 <tr>
                   <td><code>X-Requested-With</code></td>
@@ -3619,7 +3624,7 @@ try {
           </h3>
           <ol>
             <li>
-              The base delay: <code>min(maxDelay, delay Ã— factor^(attempt-1))</code>, where
+              The base delay: <code>min(maxDelay, delay × factor^(attempt-1))</code>, where
               <code>attempt</code> is the number of the attempt that failed (1 for the first one).
             </li>
             <li>With <code>jitter</code> on, the final value is randomised into <code>[wait/2, wait]</code>.</li>
@@ -3656,7 +3661,7 @@ try {
 const api = createClient({
   retry: { count: 2, delay: 300, factor: 2, jitter: true },
 });
-// delays approximately: 150â€“300ms, then 300â€“600ms
+// delays approximately: 150–300ms, then 300–600ms
 
 // Shorthand and legacy forms (all valid)
 createClient({ retry: 3 });                        // same as { count: 3 }
@@ -3777,7 +3782,7 @@ await api.get("/slow", undefined, { signal: timed.signal });</code></pre>
           </div>
 
           <div class="code">
-            <div class="code-head"><span class="lang">js</span><span class="title">abortKey â€” live search</span><span class="spacer"></span></div>
+            <div class="code-head"><span class="lang">js</span><span class="title">abortKey — live search</span><span class="spacer"></span></div>
             <pre><code>function search(term) {
   // the previous request with the same key is cancelled
   return api.get("/search", { q: term }, { abortKey: "search" });
@@ -3862,12 +3867,12 @@ api.get("/notifications", undefined, { abortKey: "notifications" });</code></pre
                 </tr>
                 <tr>
                   <td><code>eject(id)</code></td>
-                  <td>â€”</td>
+                  <td>—</td>
                   <td>Removes it by identifier (the slot becomes <code>null</code>)</td>
                 </tr>
                 <tr>
                   <td><code>clear()</code></td>
-                  <td>â€”</td>
+                  <td>—</td>
                   <td>Removes them all</td>
                 </tr>
                 <tr>
@@ -3944,7 +3949,7 @@ const id = api.interceptors.request.use((config) =&gt; ({
   ...config,
   headers: {
     ...config.headers,
-    "X-App-Version": "2.0.0",
+    "X-App-Version": "2.0.1",
     "X-User-Id": currentUser.id,
   },
 }));
@@ -3961,7 +3966,7 @@ api.interceptors.request.eject(id);</code></pre>
 
           <div class="code">
             <div class="code-head"><span class="lang">js</span><span class="title">response interceptor</span><span class="spacer"></span></div>
-            <pre><code>// Unwrap an API envelope: { data: â€¦, meta: â€¦ }
+            <pre><code>// Unwrap an API envelope: { data: …, meta: … }
 api.interceptors.response.use((response) =&gt; ({
   ...response,
   data: response.data?.data ?? response.data,
@@ -4033,7 +4038,7 @@ console.log(api.interceptors.request.list().length); // 0</code></pre>
           </h2>
           <p>
             Every event is recorded as a structured JSON line:
-            <code>{"level":"INFO","message":"request:start",â€¦}</code>. The default level is
+            <code>{"level":"INFO","message":"request:start",…}</code>. The default level is
             <code>warn</code>, so to see request detail you need <code>logLevel: "info"</code> or
             <code>"debug"</code>.
           </p>
@@ -4131,10 +4136,10 @@ const prod = createClient({
                 <tr>
                   <td>The XSS warning for <code>auth.mode: "storage"</code></td>
                   <td>warn</td>
-                  <td>â€”</td>
+                  <td>—</td>
                 </tr>
                 <tr>
-                  <td><code>setToken() has no effect â€¦</code></td>
+                  <td><code>setToken() has no effect …</code></td>
                   <td>warn</td>
                   <td>In <code>none</code>/<code>cookie</code> mode</td>
                 </tr>
@@ -4178,12 +4183,12 @@ const prod = createClient({
                     <code>pass(word)?</code>, <code>token</code>, <code>secret</code>,
                     <code>authori[sz]ation</code>, <code>api[-_]?key</code>, <code>session</code>,
                     <code>cookie</code>, <code>csrf</code>, <code>xsrf</code>, <code>signature</code> or
-                    <code>credential</code> â‡’ <code>"[REDACTED]"</code>
+                    <code>credential</code> ⇒ <code>"[REDACTED]"</code>
                   </td>
                 </tr>
                 <tr>
                   <td>Structure depth</td>
-                  <td>More than 4 levels â‡’ <code>"[Truncated]"</code></td>
+                  <td>More than 4 levels ⇒ <code>"[Truncated]"</code></td>
                 </tr>
                 <tr>
                   <td>Arrays</td>
@@ -4211,7 +4216,7 @@ const prod = createClient({
 await api.get("/x", { access_token: "SECRET", q: "visible" });
 
 // The log line (logLevel: "debug")
-{"level":"INFO","message":"request:start","correlationId":"8f1câ€¦","method":"GET",
+{"level":"INFO","message":"request:start","correlationId":"8f1c…","method":"GET",
  "url":"https://a.test/x?access_token=[REDACTED]&amp;q=visible"}
 
 // An HTTP error via toJSON()
@@ -4268,10 +4273,10 @@ console.log(error.correlationId, error.attempts);</code></pre>
             <a class="anchor" href="#transports-auto" aria-label="Link">#</a>
           </h3>
           <ol>
-            <li>If <code>onUploadProgress</code> or <code>onDownloadProgress</code> is given and <code>XMLHttpRequest</code> exists â‡’ <strong>XHR</strong>.</li>
-            <li>If <code>fetch</code> (custom or global) exists â‡’ <strong>fetch</strong>.</li>
-            <li>If <code>XMLHttpRequest</code> exists â‡’ <strong>XHR</strong>.</li>
-            <li>Otherwise an <code>INVALID_REQUEST</code> error with the message â€œNo HTTP transport is availableâ€.</li>
+            <li>If <code>onUploadProgress</code> or <code>onDownloadProgress</code> is given and <code>XMLHttpRequest</code> exists ⇒ <strong>XHR</strong>.</li>
+            <li>If <code>fetch</code> (custom or global) exists ⇒ <strong>fetch</strong>.</li>
+            <li>If <code>XMLHttpRequest</code> exists ⇒ <strong>XHR</strong>.</li>
+            <li>Otherwise an <code>INVALID_REQUEST</code> error with the message “No HTTP transport is available”.</li>
           </ol>
           <p>
             <code>jQuery</code> is never chosen automatically; you must pass
@@ -4290,12 +4295,12 @@ console.log(error.correlationId, error.attempts);</code></pre>
                 </tr>
               </thead>
               <tbody>
-                <tr><td>JSON / text responses</td><td>âœ…</td><td>âœ…</td><td>âœ…</td></tr>
-                <tr><td><code>blob</code> / <code>arraybuffer</code></td><td>âœ…</td><td>âœ…</td><td>âŒ (<code>INVALID_REQUEST</code>)</td></tr>
-                <tr><td>Upload/download progress</td><td>âŒ</td><td>âœ…</td><td>âŒ</td></tr>
-                <tr><td>Cancelling with <code>signal</code></td><td>âœ…</td><td>âœ…</td><td>âœ… (via <code>jq.abort()</code>)</td></tr>
-                <tr><td><code>credentials</code></td><td>âœ…</td><td>âœ… (<code>withCredentials</code>)</td><td>âœ… (<code>xhrFields</code>)</td></tr>
-                <tr><td>Built-in timeout</td><td>â€”</td><td>â€”</td><td>â€” (handled by the core)</td></tr>
+                <tr><td>JSON / text responses</td><td>✅</td><td>✅</td><td>✅</td></tr>
+                <tr><td><code>blob</code> / <code>arraybuffer</code></td><td>✅</td><td>✅</td><td>❌ (<code>INVALID_REQUEST</code>)</td></tr>
+                <tr><td>Upload/download progress</td><td>❌</td><td>✅</td><td>❌</td></tr>
+                <tr><td>Cancelling with <code>signal</code></td><td>✅</td><td>✅</td><td>✅ (via <code>jq.abort()</code>)</td></tr>
+                <tr><td><code>credentials</code></td><td>✅</td><td>✅ (<code>withCredentials</code>)</td><td>✅ (<code>xhrFields</code>)</td></tr>
+                <tr><td>Built-in timeout</td><td>—</td><td>—</td><td>— (handled by the core)</td></tr>
               </tbody>
             </table>
           </div>
@@ -4414,7 +4419,7 @@ await api.get("/x").catch((error) =&gt; {
           <p>
             Some servers (traditional PHP setups or firewalls) will not accept <code>PUT</code>,
             <code>PATCH</code> and <code>DELETE</code> directly. By default the library turns them into
-            <code>POST</code> and announces the real method in a header â€” but <strong>only for trusted
+            <code>POST</code> and announces the real method in a header — but <strong>only for trusted
             origins</strong>.
           </p>
           <div class="table-wrap">
@@ -4440,7 +4445,7 @@ await api.get("/x").catch((error) =&gt; {
                 <tr>
                   <td><code>false</code></td>
                   <td>The real method</td>
-                  <td>â€”</td>
+                  <td>—</td>
                 </tr>
               </tbody>
             </table>
@@ -4475,7 +4480,7 @@ const strict = createClient({ methodOverride: false });
 await strict.delete("/users/42");   // a real DELETE
 
 // Bodies that cannot be edited (a Blob, say) fall back to the header in "body" mode
-await formStyle.put("/files/x", new Blob([bytes]));   // â†’ header override</code></pre>
+await formStyle.put("/files/x", new Blob([bytes]));   // → header override</code></pre>
           </div>
 
           <div class="note">
@@ -4544,7 +4549,7 @@ await formStyle.put("/files/x", new Blob([bytes]));   // â†’ header overrid
               <tbody>
                 <tr>
                   <td><code>optionIndex(methodKey)</code></td>
-                  <td>The position of the options object in the arguments: <code>REQUEST</code>â‡’0, <code>OPTIONS</code>â‡’1, everything elseâ‡’2</td>
+                  <td>The position of the options object in the arguments: <code>REQUEST</code>⇒0, <code>OPTIONS</code>⇒1, everything else⇒2</td>
                 </tr>
                 <tr>
                   <td><code>buildCfgFromArgs(method, args)</code></td>
@@ -4572,38 +4577,40 @@ await formStyle.put("/files/x", new Blob([bytes]));   // â†’ header overrid
             <a class="anchor" href="#plugins-order" aria-label="Link">#</a>
           </h3>
           <p>
-            <code>compose(client, p1, p2, p3)</code> applies the plugins left to right, so
-            <code>p1</code> is the <strong>outermost</strong> layer and the first to see a request. The
-            recommended order, and why:
+            <code>compose(client, p1, p2, p3)</code> folds the plugins left to right, and every plugin
+            wraps the client produced by the previous one. The <strong>last</strong> plugin is therefore
+            the outermost layer and the first to see a request. The table below reads from the
+            outermost layer to the innermost one, so pass the plugins to <code>compose</code> in
+            reverse (innermost first):
           </p>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Order</th>
+                  <th>Layer (outermost → innermost)</th>
                   <th>Reason</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><code>queue</code> outermost</td>
-                  <td>The concurrency limit must cover every request</td>
+                  <td><code>cache</code> outermost</td>
+                  <td>A cache hit returns without a concurrency slot, a trace header or a breaker count</td>
                 </tr>
                 <tr>
-                  <td><code>dedupe</code> after the queue</td>
-                  <td>Identical concurrent requests should merge before consuming a slot</td>
+                  <td><code>dedupe</code> next</td>
+                  <td>Concurrent misses merge before they touch the queue</td>
                 </tr>
                 <tr>
-                  <td><code>cache</code> after dedupe</td>
-                  <td>A cache hit consumes no slot, and concurrent misses merge</td>
+                  <td><code>queue</code> next</td>
+                  <td>Only requests that actually need the network take a slot</td>
                 </tr>
                 <tr>
                   <td><code>circuitBreaker</code> near the core</td>
-                  <td>Only real network calls should be counted, not cache hits</td>
+                  <td>Only real network calls are counted, not cache or dedupe hits</td>
                 </tr>
                 <tr>
                   <td><code>trace</code> innermost</td>
-                  <td>The header should go on the request that is actually sent</td>
+                  <td>The header goes on the request that is actually sent</td>
                 </tr>
               </tbody>
             </table>
@@ -4611,19 +4618,19 @@ await formStyle.put("/files/x", new Blob([bytes]));   // â†’ header overrid
 
           <div class="code">
             <div class="code-head"><span class="lang">js</span><span class="title">The effect of the order</span><span class="spacer"></span></div>
-            <pre><code>// A) cache outside, breaker inside
+            <pre><code>// A) breaker outside, cache inside
 const a = compose(api, (c) =&gt; cache(c, { ttl: 30_000 }), (c) =&gt; circuitBreaker(c));
-// a cache hit â‡’ no network call â‡’ the breaker does not count it âœ…
+// when the circuit is open, even cached data is not returned ❌
 
-// B) breaker outside, cache inside
+// B) cache outside, breaker inside
 const b = compose(api, (c) =&gt; circuitBreaker(c), (c) =&gt; cache(c, { ttl: 30_000 }));
-// when the circuit is open, even cached data is not returned âŒ
+// a cache hit ⇒ no network call ⇒ the breaker does not count it ✅
 
-// C) queue outside vs. dedupe outside
+// C) dedupe outside vs. queue outside
 const c1 = compose(api, (x) =&gt; queue(x, { maxConcurrent: 2 }), (x) =&gt; dedupe(x));
-// two identical requests: both take a slot, then they merge
+// dedupe is outermost: two identical requests merge first, then take 1 slot
 const c2 = compose(api, (x) =&gt; dedupe(x), (x) =&gt; queue(x, { maxConcurrent: 2 }));
-// two identical requests: they merge first, then take 1 slot</code></pre>
+// queue is outermost: both requests take a slot, then they merge</code></pre>
           </div>
 
           <h3 id="plugins-custom">
@@ -4690,10 +4697,12 @@ console.log(api.stats);   // { count: 1, totalMs: 12, errors: 0, avgMs: 12 }</co
                 to the original client elsewhere, those calls bypass the plugin layer.
               </li>
               <li>
-                The cache/dedupe key is built from the options (including <code>priority</code>); if
-                <code>cache</code> sits outside <code>queue</code>, two requests with different
-                priorities get separate cache entries. For consistency, consume the priority in the
-                outermost layer (queue).
+                The default cache/dedupe key is derived from the method, URL and parameters
+                (<code>dedupe</code> also includes the body). It does <strong>not</strong> include
+                headers, the auth identity, <code>fullResponse</code> or <code>priority</code>. If
+                those must separate entries — for example when one client serves several users —
+                pass a custom <code>keyFn(cfg)</code>; <code>cfg</code> contains the full request
+                options.
               </li>
             </ul>
           </div>
@@ -4702,7 +4711,7 @@ console.log(api.stats);   // { count: 1, totalMs: 12, errors: 0, avgMs: 12 }</co
 
         <section id="dedupe">
           <h2>
-            <code>dedupe</code> â€” merging concurrent requests
+            <code>dedupe</code> — merging concurrent requests
             <a class="anchor" href="#dedupe" aria-label="Link">#</a>
           </h2>
           <div class="code">
@@ -4766,10 +4775,10 @@ const [a, b] = await Promise.all([api.get("/users"), api.get("/users")]);
 console.log(a === b);              // true  (the same promise/result)
 console.log(api.inflightSize);     // 0 once settled
 
-// Different parameters â‡’ two requests
+// Different parameters ⇒ two requests
 await Promise.all([api.get("/users", { id: 1 }), api.get("/users", { id: 2 })]);
 
-// Key order does not matter â‡’ one request
+// Key order does not matter ⇒ one request
 await Promise.all([
   api.get("/x", { a: 1, b: 2 }),
   api.get("/x", { b: 2, a: 1 }),
@@ -4824,7 +4833,7 @@ const results = await Promise.allSettled([api.get("/boom"), api.get("/boom")]);<
 
         <section id="cache">
           <h2>
-            <code>cache</code> â€” an in-memory cache with TTL and SWR
+            <code>cache</code> — an in-memory cache with TTL and SWR
             <a class="anchor" href="#cache" aria-label="Link">#</a>
           </h2>
           <div class="code">
@@ -4934,7 +4943,7 @@ const api = cache(base, { ttl: 30_000, staleWhileRevalidate: true });</code></pr
                 <tr><td><code>get(key)</code></td><td><code>{ data, expiresAt }</code></td><td>The raw entry (no expiry check)</td></tr>
                 <tr><td><code>has(key)</code></td><td>boolean</td><td>Whether the key exists</td></tr>
                 <tr><td><code>delete(key)</code></td><td>boolean</td><td>Removes one entry</td></tr>
-                <tr><td><code>clear()</code></td><td>â€”</td><td>Empties the whole cache</td></tr>
+                <tr><td><code>clear()</code></td><td>—</td><td>Empties the whole cache</td></tr>
                 <tr><td><code>size()</code></td><td>number</td><td>The number of entries</td></tr>
                 <tr><td><code>keys()</code></td><td>string[]</td><td>The list of keys</td></tr>
               </tbody>
@@ -5035,9 +5044,9 @@ const aggressive = cache(base, { ttl: 5_000, methods: ["GET", "POST"] });</code>
                 </tr>
               </thead>
               <tbody>
-                <tr><td>Keeps the result after the request settles</td><td>âœ… (until the TTL expires)</td><td>âŒ</td></tr>
-                <tr><td>Merges concurrent requests</td><td>âŒ (on its own)</td><td>âœ…</td></tr>
-                <tr><td>Stale data with a background refresh</td><td>âœ…</td><td>âŒ</td></tr>
+                <tr><td>Keeps the result after the request settles</td><td>✅ (until the TTL expires)</td><td>❌</td></tr>
+                <tr><td>Merges concurrent requests</td><td>❌ (on its own)</td><td>✅</td></tr>
+                <tr><td>Stale data with a background refresh</td><td>✅</td><td>❌</td></tr>
                 <tr><td>Suited to</td><td>Slow-changing data, lists, settings</td><td>Simultaneous tabs, preloads, several components</td></tr>
               </tbody>
             </table>
@@ -5047,7 +5056,7 @@ const aggressive = cache(base, { ttl: 5_000, methods: ["GET", "POST"] });</code>
 
         <section id="circuit-breaker">
           <h2>
-            <code>circuitBreaker</code> â€” temporarily cutting off traffic
+            <code>circuitBreaker</code> — temporarily cutting off traffic
             <a class="anchor" href="#circuit-breaker" aria-label="Link">#</a>
           </h2>
           <div class="code">
@@ -5080,21 +5089,21 @@ const api = circuitBreaker(base, {
                   <td>Sent normally</td>
                   <td>
                     Every counted failure increments <code>failures</code>; reaching
-                    <code>failureThreshold</code> â‡’ <code>open</code>.
+                    <code>failureThreshold</code> ⇒ <code>open</code>.
                     Any success resets <code>failures</code> to zero.
                   </td>
                 </tr>
                 <tr>
                   <td><code>open</code></td>
                   <td>Nothing is sent; an immediate <code>CircuitOpenError</code></td>
-                  <td>After <code>cooldownMs</code> â‡’ <code>half-open</code></td>
+                  <td>After <code>cooldownMs</code> ⇒ <code>half-open</code></td>
                 </tr>
                 <tr>
                   <td><code>half-open</code></td>
                   <td>Requests go out as "probes"</td>
                   <td>
-                    <code>successThreshold</code> successes â‡’ <code>closed</code>;
-                    any counted failure â‡’ back to <code>open</code>
+                    <code>successThreshold</code> successes ⇒ <code>closed</code>;
+                    any counted failure ⇒ back to <code>open</code>
                   </td>
                 </tr>
               </tbody>
@@ -5133,17 +5142,17 @@ const api = circuitBreaker(base, {
                 </tr>
                 <tr>
                   <td><code>onOpen({ failures })</code></td>
-                  <td>â€”</td>
+                  <td>—</td>
                   <td>When the circuit opens</td>
                 </tr>
                 <tr>
                   <td><code>onHalfOpen()</code></td>
-                  <td>â€”</td>
+                  <td>—</td>
                   <td>When it enters the probing state</td>
                 </tr>
                 <tr>
                   <td><code>onClose()</code></td>
-                  <td>â€”</td>
+                  <td>—</td>
                   <td>When it closes (only if it had been open or half-open)</td>
                 </tr>
               </tbody>
@@ -5162,7 +5171,7 @@ const api = circuitBreaker(base, {
               <tbody>
                 <tr><td><code>getState()</code></td><td><code>"closed" | "open" | "half-open"</code></td><td>The current state</td></tr>
                 <tr><td><code>getStats()</code></td><td><code>{ state, failures, openedAt }</code></td><td><code>openedAt</code> = when it opened (0 if never)</td></tr>
-                <tr><td><code>reset()</code></td><td>â€”</td><td>Manually returns to <code>closed</code> and zeroes the counter</td></tr>
+                <tr><td><code>reset()</code></td><td>—</td><td>Manually returns to <code>closed</code> and zeroes the counter</td></tr>
               </tbody>
             </table>
           </div>
@@ -5179,12 +5188,12 @@ const api = circuitBreaker(base, {
   successThreshold: 1,
   cooldownMs: 10_000,
   onOpen: ({ failures }) =&gt; console.warn("circuit opened after", failures, "failures"),
-  onHalfOpen: () =&gt; console.info("probingâ€¦"),
+  onHalfOpen: () =&gt; console.info("probing…"),
   onClose: () =&gt; console.info("circuit closed"),
 });
 
 await api.get("/a").catch(() =&gt; {});   // failure 1
-await api.get("/b").catch(() =&gt; {});   // failure 2 â‡’ the circuit opens
+await api.get("/b").catch(() =&gt; {});   // failure 2 ⇒ the circuit opens
 
 api.circuitBreaker.getState();          // "open"
 api.circuitBreaker.getStats();          // { state: "open", failures: 2, openedAt: 1767225600000 }
@@ -5195,12 +5204,12 @@ try {
   console.log(error instanceof CircuitOpenError); // true
   console.log(error.name);                        // "CircuitOpenError"
   console.log(error.code);                        // "CIRCUIT_OPEN"
-  console.log(error instanceof ApiError);         // false  â† it does not extend ApiError
+  console.log(error instanceof ApiError);         // false  ← it does not extend ApiError
 }
 
 // After the cooldown: the first request is a probe
 await sleep(10_000);
-await api.get("/probe");                // if it succeeds â‡’ closed (successThreshold = 1)
+await api.get("/probe");                // if it succeeds ⇒ closed (successThreshold = 1)
 
 // A manual reset
 api.circuitBreaker.reset();</code></pre>
@@ -5238,7 +5247,7 @@ function ConnectionBadge() {
 
         <section id="queue">
           <h2>
-            <code>queue</code> â€” concurrency limiting and priority
+            <code>queue</code> — concurrency limiting and priority
             <a class="anchor" href="#queue" aria-label="Link">#</a>
           </h2>
           <div class="code">
@@ -5293,7 +5302,7 @@ const api = queue(base, { maxConcurrent: 4 });</code></pre>
             <div class="code-head"><span class="lang">js</span><span class="title">Queueing, priority and monitoring</span><span class="spacer"></span></div>
             <pre><code>const api = queue(base, { maxConcurrent: 2 });
 
-// Six concurrent requests â‡’ at most two at any moment
+// Six concurrent requests ⇒ at most two at any moment
 await Promise.all(Array.from({ length: 6 }, (_, i) =&gt; api.get(`/items/${i}`)));
 
 // A higher priority runs sooner
@@ -5318,7 +5327,7 @@ await retrying.get("/flaky", undefined, { retry: { count: 3, delay: 10 } });</co
             <li><code>priority</code> is stripped before the request reaches the core, so you never get an "Unknown option" warning.</li>
             <li>The queue re-sorts on every insertion; equal priorities keep their arrival order (a stable sort).</li>
             <li>A slot is released when a request settles, successfully or not; an error can never deadlock the queue.</li>
-            <li>Cached requests consume no slot when the cache sits outside the queue; the recommended order is <code>queue â†’ dedupe â†’ cache</code>.</li>
+            <li>Cached requests consume no slot when the cache sits outside the queue; the recommended order is <code>queue → dedupe → cache</code>.</li>
             <li>Cancelling a queued request that has not taken a slot is free; once it starts it can be cancelled with <code>signal</code>.</li>
           </ul>
         </section>
@@ -5326,7 +5335,7 @@ await retrying.get("/flaky", undefined, { retry: { count: 3, delay: 10 } });</co
 
         <section id="trace">
           <h2>
-            <code>trace</code> â€” propagating a standard W3C trace
+            <code>trace</code> — propagating a standard W3C trace
             <a class="anchor" href="#trace" aria-label="Link">#</a>
           </h2>
           <div class="code">
@@ -5367,7 +5376,7 @@ generateTraceparent();   // "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b
                 </tr>
                 <tr>
                   <td><code>onTrace(value)</code></td>
-                  <td>â€”</td>
+                  <td>—</td>
                   <td>Called after the value is injected (only when one was produced)</td>
                 </tr>
                 <tr>
@@ -5377,7 +5386,7 @@ generateTraceparent();   // "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b
                 </tr>
                 <tr>
                   <td><code>onInvalid(value)</code></td>
-                  <td>â€”</td>
+                  <td>—</td>
                   <td>Called for an invalid value; the request is <strong>not</strong> aborted</td>
                 </tr>
               </tbody>
@@ -5424,7 +5433,7 @@ await api.get("/x", undefined, { headers: { Traceparent: upstream } });
 
         <section id="mock">
           <h2>
-            <code>mock</code> â€” an offline test transport
+            <code>mock</code> — an offline test transport
             <a class="anchor" href="#mock" aria-label="Link">#</a>
           </h2>
           <div class="code">
@@ -5499,7 +5508,7 @@ const client = createClient({
                 <tr><td><code>statusText</code></td><td><code>""</code></td><td>The status text</td></tr>
                 <tr><td><code>headers</code></td><td><code>{ "content-type": "application/json" }</code></td><td>The response headers</td></tr>
                 <tr><td><code>body</code></td><td><code>null</code></td><td>A string is returned as-is; anything else is <code>JSON.stringify</code>ed</td></tr>
-                <tr><td>No route matched</td><td><code>404</code></td><td>A raw 404 â‡’ turned into <code>HTTP_ERROR</code> by the default <code>validateStatus</code></td></tr>
+                <tr><td>No route matched</td><td><code>404</code></td><td>A raw 404 ⇒ turned into <code>HTTP_ERROR</code> by the default <code>validateStatus</code></td></tr>
               </tbody>
             </table>
           </div>
@@ -5559,7 +5568,7 @@ error.code;    // "HTTP_ERROR"
 error.status;  // 503
 error.message; // "unavailable"
 
-// An unknown route â‡’ 404
+// An unknown route ⇒ 404
 await expect(client.get(`${ORIGIN}/nope`)).rejects.toMatchObject({ status: 404 });
 
 // Echoing the wire body
@@ -5612,12 +5621,12 @@ await flaky.get("/flaky", undefined, { retry: { count: 2, delay: 1 } });
 
         <section id="compose">
           <h2>
-            <code>compose</code> â€” chaining plugins
+            <code>compose</code> — chaining plugins
             <a class="anchor" href="#compose" aria-label="Link">#</a>
           </h2>
           <div class="code">
             <div class="code-head"><span class="lang">js</span><span class="title">Signature and manual equivalent</span><span class="spacer"></span></div>
-            <pre><code>compose(client, ...plugins)   // â‡’ plugins.reduce((c, apply) =&gt; apply(c), client)
+            <pre><code>compose(client, ...plugins)   // ⇒ plugins.reduce((c, apply) =&gt; apply(c), client)
 
 // These two are equivalent:
 const a = compose(base, (c) =&gt; queue(c), (c) =&gt; cache(c));
@@ -5626,8 +5635,10 @@ const b = cache(queue(base));</code></pre>
           </div>
           <p>
             <code>compose</code> is just a <code>reduce</code>, so any function with the signature
-            <code>(client) =&gt; client</code> works â€” including your own custom plugin. The first plugin
-            is the outermost layer.
+            <code>(client) =&gt; client</code> works — including your own custom plugin. Each plugin
+            wraps the previous client, so the <strong>last</strong> plugin in the list is the
+            outermost layer (in the example above, <code>a</code> and <code>b</code> are identical
+            and <code>cache</code> is outside <code>queue</code>).
           </p>
 
           <div class="code">
@@ -5643,13 +5654,15 @@ const base = BaseAjax.createClient({
   logLevel: "warn",
 });
 
+// compose applies left to right; the last plugin is the outermost layer.
+// Innermost first ⇒ outermost (cache) → dedupe → queue → breaker → trace.
 export const api = compose(
   base,
+  (c) =&gt; trace(c, { onTrace: (v) =&gt; (window.__lastTrace = v) }),
+  (c) =&gt; circuitBreaker(c, { failureThreshold: 5, cooldownMs: 20_000 }),
   (c) =&gt; queue(c, { maxConcurrent: 6 }),
   (c) =&gt; dedupe(c),
   (c) =&gt; cache(c, { ttl: 30_000, staleWhileRevalidate: true }),
-  (c) =&gt; circuitBreaker(c, { failureThreshold: 5, cooldownMs: 20_000 }),
-  (c) =&gt; trace(c, { onTrace: (v) =&gt; (window.__lastTrace = v) }),
 );
 
 // Every handle is available
@@ -5673,7 +5686,7 @@ api.circuitBreaker.getState();</code></pre>
                 <tr><td><code>dedupe</code></td><td><code>api.inflightSize</code></td><td>The settings rebuilt from the arguments</td></tr>
                 <tr><td><code>cache</code></td><td><code>api.cache</code></td><td>The same settings (to build the key)</td></tr>
                 <tr><td><code>circuitBreaker</code></td><td><code>api.circuitBreaker</code></td><td>Only the result promise</td></tr>
-                <tr><td><code>trace</code></td><td>â€”</td><td>The arguments (to add the header)</td></tr>
+                <tr><td><code>trace</code></td><td>—</td><td>The arguments (to add the header)</td></tr>
               </tbody>
             </table>
           </div>
@@ -5689,7 +5702,7 @@ let api = base;
 api = dedupe(api);
 api = cache(api, { ttl: 15_000 });
 
-// No plugins â‡’ the same client
+// No plugins ⇒ the same client
 const same = compose(base);          // === base
 
 // A custom plugin works with compose as well
@@ -5709,7 +5722,7 @@ const api = compose(base, logCalls, (c) =&gt; cache(c, { ttl: 10_000 }));</code>
             <p>
               The page at <code>examples/index.html</code> uses exactly this pattern: one
               <code>&lt;script src="../dist/baseAjax.all.umd.min.js"&gt;</code> tag, then
-              <code>compose(base, queue, dedupe, cache, trace)</code> and two identical calls that
+              <code>compose(base, trace, queue, dedupe, cache)</code> and two identical calls that
               produce a single network request.
             </p>
           </div>
@@ -5747,10 +5760,10 @@ const api: BaseAjaxClient = createClient({
 });
 
 const users = await api.get&lt;User[]&gt;("/users", { page: 1 });
-users[0]?.name;                              // âœ… type-safe
+users[0]?.name;                              // ✅ type-safe
 
 const user = await api.post&lt;User&gt;("/users", { name: "Ada" });
-const created = await api.single?.();        // does not exist â‡’ a compile error
+const created = await api.single?.();        // does not exist ⇒ a compile error
 
 // A full response, type-safe
 const res = await api.get&lt;User&gt;("/users/1", undefined, { fullResponse: true });
@@ -5782,7 +5795,7 @@ try {
                 </tr>
               </thead>
               <tbody>
-                <tr><td><code>HttpMethod</code></td><td><code>"GET" | "POST" | â€¦ | "OPTIONS"</code></td></tr>
+                <tr><td><code>HttpMethod</code></td><td><code>"GET" | "POST" | … | "OPTIONS"</code></td></tr>
                 <tr><td><code>ResponseType</code></td><td><code>auto | json | text | blob | arraybuffer</code></td></tr>
                 <tr><td><code>TransportName</code></td><td><code>auto | fetch | xhr | jquery</code></td></tr>
                 <tr><td><code>LogLevel</code> / <code>AuthMode</code> / <code>MethodOverrideMode</code></td><td>The string enums of the settings</td></tr>
@@ -5858,7 +5871,7 @@ const myPlugin: Plugin = (client) =&gt; dedupe(client, { methods: ["GET"] });</c
                   <td><code>dataType</code></td>
                   <td><code>responseType</code></td>
                   <td>
-                    <code>json</code>â‡’<code>json</code>, <code>text</code>/<code>html</code>/<code>xml</code>/<code>script</code>â‡’<code>text</code>,
+                    <code>json</code>⇒<code>json</code>, <code>text</code>/<code>html</code>/<code>xml</code>/<code>script</code>⇒<code>text</code>,
                     <code>blob</code> and <code>arraybuffer</code> stay as they are
                   </td>
                 </tr>
@@ -5870,7 +5883,7 @@ const myPlugin: Plugin = (client) =&gt; dedupe(client, { methods: ["GET"] });</c
                 <tr>
                   <td><code>retryDelay</code></td>
                   <td><code>retry.delay</code></td>
-                  <td>â€”</td>
+                  <td>—</td>
                 </tr>
                 <tr>
                   <td><code>cache: false</code></td>
@@ -5988,11 +6001,11 @@ base.interceptors.error.use((error) =&gt; {
 
 export const api = compose(
   base,
+  (c) =&gt; trace(c),
+  (c) =&gt; circuitBreaker(c, { failureThreshold: 5, cooldownMs: 20_000 }),
   (c) =&gt; queue(c, { maxConcurrent: 6 }),
   (c) =&gt; dedupe(c),
   (c) =&gt; cache(c, { ttl: 30_000, staleWhileRevalidate: true }),
-  (c) =&gt; circuitBreaker(c, { failureThreshold: 5, cooldownMs: 20_000 }),
-  (c) =&gt; trace(c),
 );</code></pre>
           </div>
 
@@ -6128,7 +6141,7 @@ async function loadPage(page) {
   return { items: res.data, total: Number(res.headers["x-total-count"] || 0) };
 }
 
-// Preload the next page at a low priority (needs an outer queue)
+// Preload the next page at a low priority (the queue must be in the stack)
 listApi.get("/items", { page: 2, perPage: 20 }, { priority: -1 });
 
 // Clear the cache for this path only
@@ -6364,7 +6377,7 @@ scripts/               serve.mjs and verify-exports.mjs</code></pre>
             <p>
               The recommended split: the error interceptor for <em>global</em> concerns (logging,
               monitoring, signing out on a 401, normalising messages) and <code>try/catch</code> for each
-              screen's <em>local</em> logic. For â€œa 404 is a valid resultâ€ use
+              screen's <em>local</em> logic. For “a 404 is a valid result” use
               <code>validateStatus</code> or recovery inside an interceptor.
             </p>
           </details>
@@ -6435,7 +6448,7 @@ await api.get(url, undefined, { responseType: "blob" });
 
 // Errors
 import { isApiError, CODES } from "base-ajax";
-try { â€¦ } catch (e) { if (isApiError(e)) console.log(e.code, e.status, e.data); }
+try { … } catch (e) { if (isApiError(e)) console.log(e.code, e.status, e.data); }
 
 // Token
 api.setToken(t); api.getToken(); api.clearToken();
@@ -6449,7 +6462,7 @@ api.get(url, undefined, { abortKey: "search" });
 
 // Plugins
 import { cache, compose, circuitBreaker, dedupe, mock, queue, trace } from "base-ajax/plugins";
-const api = compose(base, queue, dedupe, cache, circuitBreaker, trace);
+const api = compose(base, trace, circuitBreaker, queue, dedupe, cache);
 
 // Handles
 api.queue.active; api.queue.pending;
@@ -6476,31 +6489,31 @@ createClient({ origin: "https://t.test", transport: mock([{ match: /.*/, respons
               <tbody>
                 <tr>
                   <td>Network</td>
-                  <td><code>baseURL</code> Â· <code>timeout</code> Â· <code>headers</code> Â· <code>credentials</code> Â· <code>fetch</code> Â· <code>transport</code> Â· <code>jquery</code></td>
+                  <td><code>baseURL</code> · <code>timeout</code> · <code>headers</code> · <code>credentials</code> · <code>fetch</code> · <code>transport</code> · <code>jquery</code></td>
                 </tr>
                 <tr>
                   <td>Response</td>
-                  <td><code>responseType</code> Â· <code>fullResponse</code> Â· <code>validateStatus</code> Â· <code>bustCache</code></td>
+                  <td><code>responseType</code> · <code>fullResponse</code> · <code>validateStatus</code> · <code>bustCache</code></td>
                 </tr>
                 <tr>
                   <td>Security</td>
-                  <td><code>origin</code> Â· <code>allowedOrigins</code> Â· <code>xRequestedWith</code> Â· <code>correlationHeader</code> Â· <code>csrf.*</code> Â· <code>auth.*</code></td>
+                  <td><code>origin</code> · <code>allowedOrigins</code> · <code>xRequestedWith</code> · <code>correlationHeader</code> · <code>csrf.*</code> · <code>auth.*</code></td>
                 </tr>
                 <tr>
                   <td>retry</td>
-                  <td><code>retry.count</code> Â· <code>delay</code> Â· <code>maxDelay</code> Â· <code>factor</code> Â· <code>jitter</code> Â· <code>methods</code> Â· <code>statuses</code> Â· <code>onTimeout</code> Â· <code>onNetworkError</code> Â· <code>respectRetryAfter</code> Â· <code>maxRetryAfter</code></td>
+                  <td><code>retry.count</code> · <code>delay</code> · <code>maxDelay</code> · <code>factor</code> · <code>jitter</code> · <code>methods</code> · <code>statuses</code> · <code>onTimeout</code> · <code>onNetworkError</code> · <code>respectRetryAfter</code> · <code>maxRetryAfter</code></td>
                 </tr>
                 <tr>
                   <td>Request</td>
-                  <td><code>url</code> Â· <code>method</code> Â· <code>data</code> Â· <code>params</code> Â· <code>signal</code> Â· <code>abortKey</code> Â· <code>idempotencyKey</code> Â· <code>contentType</code> Â· <code>withAuth</code> Â· <code>token</code> Â· <code>skipRefresh</code> Â· <code>correlationId</code> Â· <code>onUploadProgress</code> Â· <code>onDownloadProgress</code></td>
+                  <td><code>url</code> · <code>method</code> · <code>data</code> · <code>params</code> · <code>signal</code> · <code>abortKey</code> · <code>idempotencyKey</code> · <code>contentType</code> · <code>withAuth</code> · <code>token</code> · <code>skipRefresh</code> · <code>correlationId</code> · <code>onUploadProgress</code> · <code>onDownloadProgress</code></td>
                 </tr>
                 <tr>
                   <td>Legacy compatibility</td>
-                  <td><code>dataType</code> Â· <code>retryCount</code> Â· <code>retryDelay</code> Â· <code>cache</code></td>
+                  <td><code>dataType</code> · <code>retryCount</code> · <code>retryDelay</code> · <code>cache</code></td>
                 </tr>
                 <tr>
                   <td>Logging and override</td>
-                  <td><code>logLevel</code> Â· <code>logger</code> Â· <code>methodOverride</code> Â· <code>methodOverrideHeader</code> Â· <code>methodOverrideField</code> Â· <code>methodOverrideMethods</code></td>
+                  <td><code>logLevel</code> · <code>logger</code> · <code>methodOverride</code> · <code>methodOverrideHeader</code> · <code>methodOverrideField</code> · <code>methodOverrideMethods</code></td>
                 </tr>
               </tbody>
             </table>
@@ -6544,17 +6557,17 @@ createClient({ origin: "https://t.test", transport: mock([{ match: /.*/, respons
                 <tr>
                   <td><code>trace</code></td>
                   <td><code>headerName: "traceparent"</code>, the value is generated automatically</td>
-                  <td>â€”</td>
+                  <td>—</td>
                 </tr>
                 <tr>
                   <td><code>mock</code></td>
-                  <td><code>status: 200</code>, <code>content-type: application/json</code>, no match â‡’ 404</td>
+                  <td><code>status: 200</code>, <code>content-type: application/json</code>, no match ⇒ 404</td>
                   <td>A transport</td>
                 </tr>
                 <tr>
                   <td><code>compose</code></td>
-                  <td>Left to right; the first one is the outermost</td>
-                  <td>â€”</td>
+                  <td>Left to right; the last one applied is the outermost</td>
+                  <td>—</td>
                 </tr>
               </tbody>
             </table>
@@ -6581,6 +6594,7 @@ createClient({ origin: "https://t.test", transport: mock([{ match: /.*/, respons
                 <tr><td><code>PARSE_ERROR</code></td><td><code>cause</code> = a <code>JSON.parse</code> error</td><td>No</td></tr>
                 <tr><td><code>INVALID_REQUEST</code></td><td>Invalid URL/method/body/transport</td><td>No</td></tr>
                 <tr><td><code>UNTRUSTED_ORIGIN</code></td><td>Check <code>allowedOrigins</code></td><td>No</td></tr>
+                <tr><td><code>AUTH_ERROR</code></td><td>The <code>auth.getToken</code> provider threw/rejected</td><td>No</td></tr>
               </tbody>
             </table>
           </div>
@@ -6597,8 +6611,8 @@ createClient({ origin: "https://t.test", transport: mock([{ match: /.*/, respons
   ApiError           class
   isApiError         (e) =&gt; boolean
   transports         { fetch, xhr, jquery($) }
-  CODES              { HTTP_ERROR, TIMEOUT, â€¦ }
-  VERSION            "2.0.0"
+  CODES              { HTTP_ERROR, TIMEOUT, … }
+  VERSION            "2.0.1"
 
 base-ajax/plugins
   dedupe  cache  circuitBreaker  queue  trace  mock  compose
@@ -6619,16 +6633,16 @@ base-ajax/all
 
     <footer class="site-foot">
       <div class="inner">
-        <span>BaseAjax v2.0.0 â€” a dependency-free HTTP client for JavaScript</span>
+        <span>BaseAjax v2.0.1 — a dependency-free HTTP client for JavaScript</span>
         <span>
-          <a href="https://github.com/Official-Viewland360-Co/base-ajax">GitHub</a> Â·
-          <a href="../README.md">README</a> Â·
+          <a href="https://github.com/Official-Viewland360-Co/base-ajax">GitHub</a> ·
+          <a href="../README.md">README</a> ·
           <a href="../types/baseAjax.d.ts">types/baseAjax.d.ts</a>
         </span>
       </div>
     </footer>
 
-    <button id="toTop" type="button" aria-label="Back to top" title="Back to top">â†‘</button>
+    <button id="toTop" type="button" aria-label="Back to top" title="Back to top">↑</button>
 
     <script>
       (function () {
@@ -6645,7 +6659,7 @@ base-ajax/all
           var dark = theme === "dark";
           root.setAttribute("data-theme", dark ? "dark" : "light");
           if (themeToggle) {
-            themeToggle.textContent = dark ? "â˜€" : "â—";
+            themeToggle.textContent = dark ? "☀" : "◐";
             themeToggle.setAttribute("aria-pressed", dark ? "true" : "false");
             themeToggle.setAttribute("title", dark ? "Switch to light mode" : "Switch to dark mode");
           }
@@ -7042,7 +7056,7 @@ base-ajax/all
             var text = pre.innerText || pre.textContent || "";
             copyText(text).then(
               function () {
-                button.textContent = "Copied âœ“";
+                button.textContent = "Copied ✓";
                 button.classList.add("done");
                 setTimeout(function () {
                   button.textContent = "Copy";

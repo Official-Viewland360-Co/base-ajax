@@ -111,4 +111,20 @@ describe("plugin internals: wrapClient", () => {
       wrapped.newProp = 1;
     }).toThrow();
   });
+
+  it("keeps accessor properties live when another wrapper is applied", () => {
+    let live = 0;
+    const base = makeClient(vi.fn());
+    const first = wrapClient(base, (fn) => fn, {
+      get live() {
+        return live;
+      },
+    });
+    const second = wrapClient(first, (fn) => fn);
+
+    expect(Object.getOwnPropertyDescriptor(second, "live")?.get).toEqual(expect.any(Function));
+    expect(second.live).toBe(0);
+    live = 3;
+    expect(second.live).toBe(3);
+  });
 });

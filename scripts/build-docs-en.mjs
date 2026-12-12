@@ -15,6 +15,7 @@ import { readFile, writeFile } from "node:fs/promises";
 
 const fa = await readFile("docs/index.html", "utf8");
 const content = await readFile("docs/en/content.html", "utf8");
+const pkg = JSON.parse(await readFile("package.json", "utf8"));
 
 const cssMatch = fa.match(/<style>([\s\S]*?)<\/style>/);
 if (!cssMatch) throw new Error("could not find the <style> block in docs/index.html");
@@ -25,14 +26,14 @@ const scriptBlocks = [...fa.matchAll(/<script>([\s\S]*?)<\/script>/g)];
 if (!scriptBlocks.length) throw new Error("could not find the page <script> in docs/index.html");
 
 const css = cssMatch[1].replace(
-  "/* ---- Ú¯Ø±ÙˆÙ‡â€ŒØ¨Ù†Ø¯ÛŒ ÙÙ‡Ø±Ø³Øª: Ø³Ø±ØµÙØ­Ù‡Ù” Ú†Ø³Ø¨Ø§Ù† Ø¨Ø§ Ù†Ø´Ø§Ù† Ø±Ù†Ú¯ÛŒ ---- */",
+  "/* ---- گروه‌بندی فهرست: سرصفحهٔ چسبان با نشان رنگی ---- */",
   "/* ---- sidebar grouping: sticky header with a coloured badge ---- */",
 );
 let script = scriptBlocks[scriptBlocks.length - 1][1];
 
 /* ------- retarget the shared script from Persian to English ------- */
 
-const FA_TOOLTIP = 'themeToggle.setAttribute("title", dark ? "Ø­Ø§Ù„Øª Ø±ÙˆØ´Ù†" : "Ø­Ø§Ù„Øª ØªÛŒØ±Ù‡");';
+const FA_TOOLTIP = 'themeToggle.setAttribute("title", dark ? "حالت روشن" : "حالت تیره");';
 const EN_TOOLTIP =
   'themeToggle.setAttribute("title", dark ? "Switch to light mode" : "Switch to dark mode");';
 if (!script.includes(FA_TOOLTIP)) throw new Error("theme tooltip marker not found");
@@ -76,10 +77,10 @@ script = script.slice(0, start) + EN_LANG_BLOCK + script.slice(end);
 /* ------- translate the copy-button labels in the shared script ------- */
 
 const SCRIPT_COPY = [
-  ['button.textContent = "Ú©Ù¾ÛŒ";', 'button.textContent = "Copy";'],
-  ['button.setAttribute("aria-label", "Ú©Ù¾ÛŒ Ú©Ø¯");', 'button.setAttribute("aria-label", "Copy code");'],
-  ['button.textContent = "Ú©Ù¾ÛŒ Ø´Ø¯ âœ“";', 'button.textContent = "Copied âœ“";'],
-  ['button.textContent = "Ø®Ø·Ø§";', 'button.textContent = "Error";'],
+  ['button.textContent = "کپی";', 'button.textContent = "Copy";'],
+  ['button.setAttribute("aria-label", "کپی کد");', 'button.setAttribute("aria-label", "Copy code");'],
+  ['button.textContent = "کپی شد ✓";', 'button.textContent = "Copied ✓";'],
+  ['button.textContent = "خطا";', 'button.textContent = "Error";'],
 ];
 
 for (const [from, to] of SCRIPT_COPY) {
@@ -92,16 +93,16 @@ const FOOTER = `      </main>
 
     <footer class="site-foot">
       <div class="inner">
-        <span>BaseAjax v2.0.0 â€” a dependency-free HTTP client for JavaScript</span>
+        <span>BaseAjax v${pkg.version} — a dependency-free HTTP client for JavaScript</span>
         <span>
-          <a href="https://github.com/Official-Viewland360-Co/base-ajax">GitHub</a> Â·
-          <a href="../README.md">README</a> Â·
+          <a href="https://github.com/Official-Viewland360-Co/base-ajax">GitHub</a> ·
+          <a href="../README.md">README</a> ·
           <a href="../types/baseAjax.d.ts">types/baseAjax.d.ts</a>
         </span>
       </div>
     </footer>
 
-    <button id="toTop" type="button" aria-label="Back to top" title="Back to top">â†‘</button>
+    <button id="toTop" type="button" aria-label="Back to top" title="Back to top">↑</button>
 `;
 
 const html = `<!doctype html>
@@ -109,7 +110,7 @@ const html = `<!doctype html>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>BaseAjax â€” Complete Documentation and Reference Guide</title>
+    <title>BaseAjax — Complete Documentation and Reference Guide</title>
     <meta
       name="description"
       content="Complete BaseAjax documentation: a dependency-free HTTP client with fetch/XHR/jQuery transports, auth, CSRF, retry, interceptors and a plugin layer (cache, dedupe, queue, circuit breaker, trace, mock)."

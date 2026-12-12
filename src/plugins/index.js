@@ -14,19 +14,22 @@ export { trace, generateTraceparent } from "./trace.js";
 export { mock } from "./mock.js";
 
 /**
- * Applies plugins left to right.
+ * Applies plugins left to right, each wrapping the client returned by the
+ * previous one. The *last* plugin is therefore the outermost layer and sees
+ * the request first.
  *
- * Ordering matters: the *first* plugin is the outermost layer, so it sees the
- * request first. A typical order is `queue → dedupe → cache → breaker → trace`.
+ * The recommended nesting, outermost to innermost, is
+ * `cache → dedupe → queue → breaker → trace`; pass that list in reverse
+ * (innermost first) because `compose` folds left to right.
  *
  * @example
  * const client = compose(
  *   BaseAjax.createClient({ baseURL: "https://api.example.com" }),
+ *   (c) => trace(c),
+ *   (c) => circuitBreaker(c, { failureThreshold: 5 }),
  *   (c) => queue(c, { maxConcurrent: 4 }),
  *   (c) => dedupe(c),
  *   (c) => cache(c, { ttl: 30_000, staleWhileRevalidate: true }),
- *   (c) => circuitBreaker(c, { failureThreshold: 5 }),
- *   (c) => trace(c),
  * );
  */
 export function compose(client, ...plugins) {

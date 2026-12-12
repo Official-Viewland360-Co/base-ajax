@@ -58,6 +58,33 @@ describe("plugin: cache", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 
+  it("lets bustCache bypass the cache without polluting it", async () => {
+    let n = 0;
+    const fetchImpl = vi.fn(() => Promise.resolve(jsonResponse({ n: (n += 1) })));
+    const client = cache(makeClient(fetchImpl), { ttl: 10_000 });
+
+    await expect(client.get(`${ORIGIN}/x`)).resolves.toEqual({ n: 1 });
+    await expect(
+      client.get(`${ORIGIN}/x`, undefined, { bustCache: true }),
+    ).resolves.toEqual({ n: 2 });
+    expect(client.cache.size()).toBe(1);
+
+    await expect(client.get(`${ORIGIN}/x`)).resolves.toEqual({ n: 1 });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
+  it("supports the legacy cache: false shorthand as a bypass", async () => {
+    let n = 0;
+    const fetchImpl = vi.fn(() => Promise.resolve(jsonResponse({ n: (n += 1) })));
+    const client = cache(makeClient(fetchImpl), { ttl: 10_000 });
+
+    await client.get(`${ORIGIN}/x`);
+    await expect(client.get(`${ORIGIN}/x`, undefined, { cache: false })).resolves.toEqual({
+      n: 2,
+    });
+    expect(client.cache.size()).toBe(1);
+  });
+
   it("does not cache unsafe methods", async () => {
     const fetchImpl = vi.fn(() => Promise.resolve(jsonResponse({ ok: 1 })));
     const client = cache(makeClient(fetchImpl), { ttl: 10_000 });

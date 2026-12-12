@@ -79,6 +79,31 @@ describe("plugin: circuit-breaker", () => {
     expect(client.circuitBreaker.getState()).toBe("closed");
   });
 
+  it("ignores throwing lifecycle callbacks", async () => {
+    const boom = () => {
+      throw new Error("callback boom");
+    };
+    const fetchImpl = vi.fn(fail);
+    const client = circuitBreaker(makeClient(fetchImpl), {
+      failureThreshold: 1,
+      successThreshold: 1,
+      cooldownMs: 5,
+      onOpen: boom,
+      onHalfOpen: boom,
+      onClose: boom,
+    });
+
+    const error = await client.get(`${ORIGIN}/x`).catch((e) => e);
+    expect(error).toBeInstanceOf(globalThis.BaseAjax.ApiError);
+    expect(error.status).toBe(500);
+    expect(client.circuitBreaker.getState()).toBe("open");
+
+    await sleep(20);
+    fetchImpl.mockImplementation(pass);
+    await expect(client.get(`${ORIGIN}/x`)).resolves.toEqual({ ok: true });
+    expect(client.circuitBreaker.getState()).toBe("closed");
+  });
+
   it("honours shouldCount and the lifecycle callbacks", async () => {
     const events = [];
     const fetchImpl = vi.fn(fail);

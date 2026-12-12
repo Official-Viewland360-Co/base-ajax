@@ -8,7 +8,7 @@ import {
   trace,
   mock,
 } from "../../src/plugins/index.js";
-import { jsonResponse, makeClient, ORIGIN } from "../helpers.js";
+import { deferredFetch, jsonResponse, makeClient, ORIGIN, waitFor } from "../helpers.js";
 
 describe("plugin: compose", () => {
   it("applies plugins left to right and keeps every handle", async () => {
@@ -31,6 +31,23 @@ describe("plugin: compose", () => {
     expect(client.cache.size()).toBe(1);
     expect(client.queue.active).toBe(0);
     expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps accessor handles live after composing more plugins", async () => {
+    const { fetchImpl, pending } = deferredFetch(() => jsonResponse({ ok: true }));
+    const client = compose(
+      makeClient(fetchImpl),
+      (c) => dedupe(c),
+      (c) => cache(c, { ttl: 30_000 }),
+    );
+
+    const inFlight = client.get(`${ORIGIN}/live`);
+    await waitFor(() => pending.length === 1);
+    expect(client.inflightSize).toBe(1);
+
+    pending[0].resolve();
+    await inFlight;
+    expect(client.inflightSize).toBe(0);
   });
 
   it("returns the client untouched when no plugin is given", () => {

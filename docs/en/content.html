@@ -4,7 +4,7 @@
     <header class="topbar">
       <a class="brand" href="#overview">
         <span class="brand-mark">A</span>
-        BaseAjax <small>v2.0.0</small>
+        BaseAjax <small>v2.0.1</small>
       </a>
       <span class="spacer"></span>
       <label class="search" for="navSearch">
@@ -115,7 +115,7 @@
               breaker, trace and mock).
             </p>
             <div class="chips">
-              <span class="chip">Version <b>2.0.0</b></span>
+              <span class="chip">Version <b>2.0.1</b></span>
               <span class="chip">Runtime dependencies <b>zero</b></span>
               <span class="chip">Output <b>ESM / CJS / UMD</b></span>
               <span class="chip">Node <b>≥ 18</b></span>
@@ -466,7 +466,7 @@ const { cache, compose } = require("base-ajax/plugins");</code></pre>
                 <tr>
                   <td><code>VERSION</code></td>
                   <td>string</td>
-                  <td>The current version (<code>"2.0.0"</code>)</td>
+                  <td>The current version (<code>"2.0.1"</code>)</td>
                 </tr>
               </tbody>
             </table>
@@ -685,10 +685,10 @@ try {
 
 export const client = compose(
   api,
+  (c) =&gt; trace(c),
   (c) =&gt; queue(c, { maxConcurrent: 4 }),
   (c) =&gt; dedupe(c),
   (c) =&gt; cache(c, { ttl: 30_000, staleWhileRevalidate: true }),
-  (c) =&gt; trace(c),
 );
 
 // Two identical calls ⇒ one network request
@@ -1445,7 +1445,7 @@ await api.get("/x", undefined, {
                 <tr>
                   <td><code>version</code></td>
                   <td>string</td>
-                  <td><code>"2.0.0"</code></td>
+                  <td><code>"2.0.1"</code></td>
                 </tr>
               </tbody>
             </table>
@@ -1810,6 +1810,11 @@ await api.head("/files/big.bin");</code></pre>
                 <tr>
                   <td><code>UNTRUSTED_ORIGIN</code></td>
                   <td>Sending a token, or <code>withAuth: true</code>, to a disallowed origin</td>
+                  <td>No</td>
+                </tr>
+                <tr>
+                  <td><code>AUTH_ERROR</code></td>
+                  <td>The token provider (<code>auth.getToken</code>) threw or rejected</td>
                   <td>No</td>
                 </tr>
               </tbody>
@@ -2790,7 +2795,7 @@ const id = api.interceptors.request.use((config) =&gt; ({
   ...config,
   headers: {
     ...config.headers,
-    "X-App-Version": "2.0.0",
+    "X-App-Version": "2.0.1",
     "X-User-Id": currentUser.id,
   },
 }));
@@ -3418,38 +3423,40 @@ await formStyle.put("/files/x", new Blob([bytes]));   // → header override</co
             <a class="anchor" href="#plugins-order" aria-label="Link">#</a>
           </h3>
           <p>
-            <code>compose(client, p1, p2, p3)</code> applies the plugins left to right, so
-            <code>p1</code> is the <strong>outermost</strong> layer and the first to see a request. The
-            recommended order, and why:
+            <code>compose(client, p1, p2, p3)</code> folds the plugins left to right, and every plugin
+            wraps the client produced by the previous one. The <strong>last</strong> plugin is therefore
+            the outermost layer and the first to see a request. The table below reads from the
+            outermost layer to the innermost one, so pass the plugins to <code>compose</code> in
+            reverse (innermost first):
           </p>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Order</th>
+                  <th>Layer (outermost → innermost)</th>
                   <th>Reason</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><code>queue</code> outermost</td>
-                  <td>The concurrency limit must cover every request</td>
+                  <td><code>cache</code> outermost</td>
+                  <td>A cache hit returns without a concurrency slot, a trace header or a breaker count</td>
                 </tr>
                 <tr>
-                  <td><code>dedupe</code> after the queue</td>
-                  <td>Identical concurrent requests should merge before consuming a slot</td>
+                  <td><code>dedupe</code> next</td>
+                  <td>Concurrent misses merge before they touch the queue</td>
                 </tr>
                 <tr>
-                  <td><code>cache</code> after dedupe</td>
-                  <td>A cache hit consumes no slot, and concurrent misses merge</td>
+                  <td><code>queue</code> next</td>
+                  <td>Only requests that actually need the network take a slot</td>
                 </tr>
                 <tr>
                   <td><code>circuitBreaker</code> near the core</td>
-                  <td>Only real network calls should be counted, not cache hits</td>
+                  <td>Only real network calls are counted, not cache or dedupe hits</td>
                 </tr>
                 <tr>
                   <td><code>trace</code> innermost</td>
-                  <td>The header should go on the request that is actually sent</td>
+                  <td>The header goes on the request that is actually sent</td>
                 </tr>
               </tbody>
             </table>
@@ -3457,19 +3464,19 @@ await formStyle.put("/files/x", new Blob([bytes]));   // → header override</co
 
           <div class="code">
             <div class="code-head"><span class="lang">js</span><span class="title">The effect of the order</span><span class="spacer"></span></div>
-            <pre><code>// A) cache outside, breaker inside
+            <pre><code>// A) breaker outside, cache inside
 const a = compose(api, (c) =&gt; cache(c, { ttl: 30_000 }), (c) =&gt; circuitBreaker(c));
-// a cache hit ⇒ no network call ⇒ the breaker does not count it ✅
-
-// B) breaker outside, cache inside
-const b = compose(api, (c) =&gt; circuitBreaker(c), (c) =&gt; cache(c, { ttl: 30_000 }));
 // when the circuit is open, even cached data is not returned ❌
 
-// C) queue outside vs. dedupe outside
+// B) cache outside, breaker inside
+const b = compose(api, (c) =&gt; circuitBreaker(c), (c) =&gt; cache(c, { ttl: 30_000 }));
+// a cache hit ⇒ no network call ⇒ the breaker does not count it ✅
+
+// C) dedupe outside vs. queue outside
 const c1 = compose(api, (x) =&gt; queue(x, { maxConcurrent: 2 }), (x) =&gt; dedupe(x));
-// two identical requests: both take a slot, then they merge
+// dedupe is outermost: two identical requests merge first, then take 1 slot
 const c2 = compose(api, (x) =&gt; dedupe(x), (x) =&gt; queue(x, { maxConcurrent: 2 }));
-// two identical requests: they merge first, then take 1 slot</code></pre>
+// queue is outermost: both requests take a slot, then they merge</code></pre>
           </div>
 
           <h3 id="plugins-custom">
@@ -3536,10 +3543,12 @@ console.log(api.stats);   // { count: 1, totalMs: 12, errors: 0, avgMs: 12 }</co
                 to the original client elsewhere, those calls bypass the plugin layer.
               </li>
               <li>
-                The cache/dedupe key is built from the options (including <code>priority</code>); if
-                <code>cache</code> sits outside <code>queue</code>, two requests with different
-                priorities get separate cache entries. For consistency, consume the priority in the
-                outermost layer (queue).
+                The default cache/dedupe key is derived from the method, URL and parameters
+                (<code>dedupe</code> also includes the body). It does <strong>not</strong> include
+                headers, the auth identity, <code>fullResponse</code> or <code>priority</code>. If
+                those must separate entries — for example when one client serves several users —
+                pass a custom <code>keyFn(cfg)</code>; <code>cfg</code> contains the full request
+                options.
               </li>
             </ul>
           </div>
@@ -4472,8 +4481,10 @@ const b = cache(queue(base));</code></pre>
           </div>
           <p>
             <code>compose</code> is just a <code>reduce</code>, so any function with the signature
-            <code>(client) =&gt; client</code> works — including your own custom plugin. The first plugin
-            is the outermost layer.
+            <code>(client) =&gt; client</code> works — including your own custom plugin. Each plugin
+            wraps the previous client, so the <strong>last</strong> plugin in the list is the
+            outermost layer (in the example above, <code>a</code> and <code>b</code> are identical
+            and <code>cache</code> is outside <code>queue</code>).
           </p>
 
           <div class="code">
@@ -4489,13 +4500,15 @@ const base = BaseAjax.createClient({
   logLevel: "warn",
 });
 
+// compose applies left to right; the last plugin is the outermost layer.
+// Innermost first ⇒ outermost (cache) → dedupe → queue → breaker → trace.
 export const api = compose(
   base,
+  (c) =&gt; trace(c, { onTrace: (v) =&gt; (window.__lastTrace = v) }),
+  (c) =&gt; circuitBreaker(c, { failureThreshold: 5, cooldownMs: 20_000 }),
   (c) =&gt; queue(c, { maxConcurrent: 6 }),
   (c) =&gt; dedupe(c),
   (c) =&gt; cache(c, { ttl: 30_000, staleWhileRevalidate: true }),
-  (c) =&gt; circuitBreaker(c, { failureThreshold: 5, cooldownMs: 20_000 }),
-  (c) =&gt; trace(c, { onTrace: (v) =&gt; (window.__lastTrace = v) }),
 );
 
 // Every handle is available
@@ -4555,7 +4568,7 @@ const api = compose(base, logCalls, (c) =&gt; cache(c, { ttl: 10_000 }));</code>
             <p>
               The page at <code>examples/index.html</code> uses exactly this pattern: one
               <code>&lt;script src="../dist/baseAjax.all.umd.min.js"&gt;</code> tag, then
-              <code>compose(base, queue, dedupe, cache, trace)</code> and two identical calls that
+              <code>compose(base, trace, queue, dedupe, cache)</code> and two identical calls that
               produce a single network request.
             </p>
           </div>
@@ -4834,11 +4847,11 @@ base.interceptors.error.use((error) =&gt; {
 
 export const api = compose(
   base,
+  (c) =&gt; trace(c),
+  (c) =&gt; circuitBreaker(c, { failureThreshold: 5, cooldownMs: 20_000 }),
   (c) =&gt; queue(c, { maxConcurrent: 6 }),
   (c) =&gt; dedupe(c),
   (c) =&gt; cache(c, { ttl: 30_000, staleWhileRevalidate: true }),
-  (c) =&gt; circuitBreaker(c, { failureThreshold: 5, cooldownMs: 20_000 }),
-  (c) =&gt; trace(c),
 );</code></pre>
           </div>
 
@@ -4974,7 +4987,7 @@ async function loadPage(page) {
   return { items: res.data, total: Number(res.headers["x-total-count"] || 0) };
 }
 
-// Preload the next page at a low priority (needs an outer queue)
+// Preload the next page at a low priority (the queue must be in the stack)
 listApi.get("/items", { page: 2, perPage: 20 }, { priority: -1 });
 
 // Clear the cache for this path only
@@ -5295,7 +5308,7 @@ api.get(url, undefined, { abortKey: "search" });
 
 // Plugins
 import { cache, compose, circuitBreaker, dedupe, mock, queue, trace } from "base-ajax/plugins";
-const api = compose(base, queue, dedupe, cache, circuitBreaker, trace);
+const api = compose(base, trace, circuitBreaker, queue, dedupe, cache);
 
 // Handles
 api.queue.active; api.queue.pending;
@@ -5399,7 +5412,7 @@ createClient({ origin: "https://t.test", transport: mock([{ match: /.*/, respons
                 </tr>
                 <tr>
                   <td><code>compose</code></td>
-                  <td>Left to right; the first one is the outermost</td>
+                  <td>Left to right; the last one applied is the outermost</td>
                   <td>—</td>
                 </tr>
               </tbody>
@@ -5427,6 +5440,7 @@ createClient({ origin: "https://t.test", transport: mock([{ match: /.*/, respons
                 <tr><td><code>PARSE_ERROR</code></td><td><code>cause</code> = a <code>JSON.parse</code> error</td><td>No</td></tr>
                 <tr><td><code>INVALID_REQUEST</code></td><td>Invalid URL/method/body/transport</td><td>No</td></tr>
                 <tr><td><code>UNTRUSTED_ORIGIN</code></td><td>Check <code>allowedOrigins</code></td><td>No</td></tr>
+                <tr><td><code>AUTH_ERROR</code></td><td>The <code>auth.getToken</code> provider threw/rejected</td><td>No</td></tr>
               </tbody>
             </table>
           </div>
@@ -5444,7 +5458,7 @@ createClient({ origin: "https://t.test", transport: mock([{ match: /.*/, respons
   isApiError         (e) =&gt; boolean
   transports         { fetch, xhr, jquery($) }
   CODES              { HTTP_ERROR, TIMEOUT, … }
-  VERSION            "2.0.0"
+  VERSION            "2.0.1"
 
 base-ajax/plugins
   dedupe  cache  circuitBreaker  queue  trace  mock  compose

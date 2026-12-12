@@ -63,6 +63,23 @@ describe("plugin: trace", () => {
     expect(seen[0]).toBe(headersOf(fetchImpl)["x-trace-id"]);
   });
 
+  it("ignores throwing observer callbacks", async () => {
+    const boom = () => {
+      throw new Error("callback boom");
+    };
+    const fetchImpl = vi.fn(() => Promise.resolve(jsonResponse({ ok: true })));
+    const client = trace(makeClient(fetchImpl), { onTrace: boom, onInvalid: boom });
+
+    await expect(client.get(`${ORIGIN}/x`)).resolves.toEqual({ ok: true });
+    expect(headersOf(fetchImpl, 0).traceparent).toMatch(TRACEPARENT);
+
+    const invalid = trace(makeClient(fetchImpl), {
+      getTraceparent: () => "not-a-traceparent",
+      onInvalid: boom,
+    });
+    await expect(invalid.get(`${ORIGIN}/y`)).resolves.toEqual({ ok: true });
+  });
+
   it("does not mutate the base client interceptor stack", async () => {
     const fetchImpl = vi.fn(() => Promise.resolve(jsonResponse({ ok: true })));
     const base = makeClient(fetchImpl);

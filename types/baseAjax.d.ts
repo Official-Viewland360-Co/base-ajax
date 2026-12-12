@@ -18,7 +18,8 @@ export type ErrorCode =
   | "ABORTED"
   | "PARSE_ERROR"
   | "INVALID_REQUEST"
-  | "UNTRUSTED_ORIGIN";
+  | "UNTRUSTED_ORIGIN"
+  | "AUTH_ERROR";
 
 export interface ProgressEventLike {
   loaded: number;
@@ -194,6 +195,7 @@ export declare class ApiError extends Error {
   readonly isTimeout: boolean;
   readonly isNetwork: boolean;
   readonly isAborted: boolean;
+  readonly isAuth: boolean;
   constructor(message: string, details?: ApiErrorDetails);
   toJSON(): Record<string, unknown>;
 }
@@ -245,6 +247,7 @@ export interface BaseAjaxGlobal extends BaseAjaxClient {
     PARSE_ERROR: "PARSE_ERROR";
     INVALID_REQUEST: "INVALID_REQUEST";
     UNTRUSTED_ORIGIN: "UNTRUSTED_ORIGIN";
+    AUTH_ERROR: "AUTH_ERROR";
   };
   readonly VERSION: string;
 }

@@ -122,7 +122,20 @@ export function stableStringify(value) {
  * @returns {object} wrapped client
  */
 export function wrapClient(client, middleware, extra) {
-  const wrapped = { ...client };
+  // Copy descriptors instead of spreading. A spread *invokes* accessor
+  // properties (for example `dedupe`'s `inflightSize`) and freezes their
+  // current value into a data property; when another plugin is composed on
+  // top, that value would then never update again.
+  const wrapped = {};
+  Object.keys(client).forEach((key) => {
+    const descriptor = Object.getOwnPropertyDescriptor(client, key);
+    if (!descriptor) return;
+    Object.defineProperty(wrapped, key, {
+      ...descriptor,
+      configurable: true,
+      ...("value" in descriptor ? { writable: true } : {}),
+    });
+  });
 
   if (typeof client.request === "function") {
     wrapped.request = middleware(client.request.bind(client), "REQUEST");

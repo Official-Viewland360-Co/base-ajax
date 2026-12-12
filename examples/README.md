@@ -10,9 +10,10 @@ npm run serve:examples      # http://localhost:5173/examples/
 ```
 
 The demo runs twice — once against a `mock()` transport (fully offline) and once
-against `jsonplaceholder.typicode.com`. Both wrap the client with
-`queue → dedupe → cache → circuitBreaker → trace`, so two identical calls
-resolve from a single request.
+against `jsonplaceholder.typicode.com`. Both build the client with
+`compose(base, trace, circuitBreaker, queue, dedupe, cache)`, so the nesting
+(outermost → innermost) is `cache → dedupe → queue → circuitBreaker → trace`;
+two identical calls resolve from a single request.
 
 Buttons:
 
