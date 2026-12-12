@@ -8,9 +8,9 @@
  *
  * Requires built artifacts, so run it after `npm run build`.
  *
- * Both load orders are checked because the global singleton merge in
- * `src/baseAjax.js` behaves differently when the frozen core API already exists
- * on `globalThis` (`--cjs-first` runs the CommonJS entry first).
+ * Both load orders are checked so the ESM/CJS interop and the shared frozen
+ * singleton keep working whichever entry the host loads first (`--cjs-first`
+ * runs the CommonJS entry first).
  *
  * Usage: node scripts/verify-exports.mjs [--cjs-first]
  */

@@ -36,7 +36,7 @@ explicitly.
 ### Inputs the default keys ignore
 
 - **Auth identity.** The token is resolved inside the core
-  (`resolveToken` / `buildHeaders` in `src/baseAjax.js`) after the plugin
+  (`resolveToken` / `buildHeaders` in `src/core/client.js`) after the plugin
   layer, and may come asynchronously from `auth.getToken`,
   `auth.mode: "storage"` or `client.setToken()`. None of that is visible to
   the key functions. A per-request `token` option is visible to a custom
@@ -52,7 +52,7 @@ explicitly.
   `headers` option.
 - **`data` in the cache key.** Cache hashes only `params`. The core appends
   `data` to the query string for `GET`/`HEAD`
-  (`QUERY_METHODS.includes(method)` in `src/baseAjax.js`), so
+  (`QUERY_METHODS.includes(method)` in `src/core/client.js`), so
   `request({ url, method: "GET", data })` can produce two different URLs
   with the same cache key. `dedupe` does hash `data`, so the two plugins are
   asymmetric here.

@@ -40,18 +40,20 @@ export default [
     output: { ...shared, file: "dist/baseAjax.cjs", format: "cjs", footer: cjsFooter },
   },
   {
-    input: "src/index.js",
+    input: "src/umd.js",
     output: {
       ...shared,
+      exports: "default",
       file: "dist/baseAjax.umd.js",
       format: "umd",
       name: "BaseAjax",
     },
   },
   {
-    input: "src/index.js",
+    input: "src/umd.js",
     output: {
       ...shared,
+      exports: "default",
       file: "dist/baseAjax.umd.min.js",
       format: "umd",
       name: "BaseAjax",
@@ -63,14 +65,21 @@ export default [
     output: [
       { ...shared, file: "dist/baseAjax.all.esm.js", format: "es" },
       { ...shared, file: "dist/baseAjax.all.cjs", format: "cjs", footer: cjsFooter },
+    ],
+  },
+  {
+    input: "src/all.umd.js",
+    output: [
       {
         ...shared,
+        exports: "default",
         file: "dist/baseAjax.all.umd.js",
         format: "umd",
         name: "BaseAjax",
       },
       {
         ...shared,
+        exports: "default",
         file: "dist/baseAjax.all.umd.min.js",
         format: "umd",
         name: "BaseAjax",

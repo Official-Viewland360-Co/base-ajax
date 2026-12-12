@@ -1572,12 +1572,13 @@ npm run verify     # typecheck + تست نوع + پوشش + build + بررسی e
           </div>
 
           <div class="warn">
-            <strong>ورودی ESM و UMD از یک singleton استفاده می‌کنند</strong>
+            <strong>ورودی ESM منبع حقیقت است</strong>
             <p>
-              فایل <code>src/baseAjax.js</code> در هر قالب ماژول، API را روی
-              <code>globalThis.BaseAjax</code> منتشر می‌کند؛ سپس <code>src/index.js</code> همان شیء را
-              دوباره export می‌کند. یعنی بارگذاری مخلوط ESM و CommonJS در یک process (به هر ترتیب) بدون
-              خطا کار می‌کند و دو نسخهٔ متفاوت از <code>ApiError</code> ساخته نمی‌شود.
+              هسته به‌صورت ماژول‌های ESM در <code>src/core/</code> نوشته می‌شود و
+              <code>src/index.js</code> همان singleton فریزشده را برای ESM و CommonJS export می‌کند.
+              باندل‌های UMD از ورودی‌های جداگانهٔ default-only (<code>src/umd.js</code> و
+              <code>src/all.umd.js</code>) ساخته می‌شوند؛ بنابراین بارگذاری هم‌زمان ESM و UMD در یک
+              process همچنان یک پیاده‌سازی و یک کلاس <code>ApiError</code> دارد.
             </p>
           </div>
         </section>
@@ -6257,12 +6258,14 @@ npm run serve:docs       # http://localhost:5174/</code></pre>
           </h3>
           <div class="code">
             <div class="code-head"><span class="lang">text</span><span class="title">نقشهٔ فایل‌ها</span><span class="spacer"></span></div>
-            <pre><code>src/baseAjax.js        هستهٔ UMD، بدون وابستگی (منبع اصلی رفتار)
-src/index.js           ورودی ESM هسته (re-export از globalThis.BaseAjax)
-src/all.js             ورودی ترکیبی هسته + پلاگین‌ها
+            <pre><code>src/core/              هستهٔ ESM بدون وابستگی (constants، transports، client، ...)
+src/index.js           ورودی ESM هسته
+src/umd.js             ورودی UMD هسته (default-only)
+src/all.js             ورودی ترکیبی هسته + پلاگین‌ها برای ESM/CJS
+src/all.umd.js         ورودی UMD ترکیبی (default-only)
 src/plugins/           لایهٔ پلاگین
   _wrap.js             wrapClient و ابزارهای کلید/آرگومان
-  cache.js  dedupe.js  queue.js  circuit-breaker.js  trace.js  mock.js  index.js
+  cache.js  dedupe.js  queue.js  circuit-breaker.js  trace.js  mock.js  metrics.js  index.js
 types/                 تعریف‌های TypeScript برای سه مسیر import
 tests/                 unit، plugins، property، types، browser
 examples/index.html    دموی آفلاین + شبکه‌ای با یک تگ script

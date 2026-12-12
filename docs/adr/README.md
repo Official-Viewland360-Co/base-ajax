@@ -31,6 +31,7 @@ a proposed ADR may describe work for a future release.
 | [0002](./0002-cache-key-scoping.md)      | Cache and dedupe key scoping                | Proposed | 2026-12-12 |
 | [0003](./0003-error-taxonomy.md)         | Error taxonomy and retryability             | Accepted | 2026-12-12 |
 | [0004](./0004-v3-candidates.md)          | v3 candidates (breaking changes deferred)   | Proposed | 2026-12-12 |
+| [0005](./0005-esm-core-modules.md)       | ESM core modules                            | Accepted | 2026-12-12 |
 
 ## Accepted decisions at a glance
 
@@ -43,19 +44,22 @@ a proposed ADR may describe work for a future release.
   `UNTRUSTED_ORIGIN` or `AUTH_ERROR`. Built-in retry only applies to the
   first three, and only when the method is retryable (or the request has an
   idempotency key).
+- **0005** - The core is authored as ES modules under `src/core/`; the UMD
+  bundles use separate default-only entries. `import "base-ajax"` no longer
+  creates a global; only the UMD builds do.
 
 ## Open decisions
 
 - **0002** - Default cache/dedupe keys do not include auth identity, headers
   or `fullResponse`. Decide whether to add an opt-in `scope` option in v2.3
   and document the multi-tenant risk now.
-- **0004** - Breaking changes reserved for v3: ESM-native core, flipping
-  `methodOverride` to `false`, redesigning `delete(url, options)`, removing
-  the jQuery transport, and error-model changes.
+- **0004** - Breaking changes reserved for v3: flipping `methodOverride` to
+  `false`, redesigning `delete(url, options)`, removing the jQuery transport,
+  and error-model changes. Its ESM-core item is implemented by ADR 0005.
 
 ## Adding an ADR
 
-1. Use the next free four-digit number: `0005-short-title.md`.
+1. Use the next free four-digit number (for example `0006-short-title.md`).
 2. Include the sections **Context**, **Decision**, **Consequences**,
    **Alternatives** and **Status**.
 3. Add a row to the index above in the same change.

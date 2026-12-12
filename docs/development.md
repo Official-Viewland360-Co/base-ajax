@@ -34,9 +34,22 @@ examples page, because all of them read `dist/`.
 
 ```text
 src/
-  baseAjax.js        UMD IIFE; the single source of truth for runtime behavior
-  index.js           ESM entry; re-exports the global published by baseAjax.js
+  core/
+    runtime.js       environment lookup shared by the core modules
+    constants.js     frozen constants and the version string
+    utils.js         shared helpers (headers, config merge, signals)
+    config.js        DEFAULTS, key registries, normalize/validate
+    redact.js        structured logging and redaction
+    errors.js        ApiError and error helpers
+    body.js          query string and request/response body helpers
+    transports.js    fetch, XHR and jQuery transports
+    interceptors.js  request/response/error interceptor stacks
+    client.js        createClient and the request pipeline
+    index.js         the frozen core singleton and named API
+  index.js           ESM entry
   all.js             combined entry: core + every official plugin
+  umd.js             UMD-only core entry (default export)
+  all.umd.js         UMD-only combined entry (default export)
   plugins/
     index.js         plugin entry point and compose()
     _wrap.js         shared plugin plumbing (wrapClient, option helpers)
@@ -52,7 +65,7 @@ types/
   plugins.d.ts       hand-written declarations for the plugin layer
   all.d.ts           declarations for base-ajax/all
 tests/
-  setup.js           loads the UMD core and sets globalThis.BaseAjax
+  setup.js           loads the ESM core and sets globalThis.BaseAjax
   **/*.test.js       Vitest unit tests (happy-dom)
   types/*.test-d.ts  type tests compiled by tsc
   browser/           bundle test against dist (build required)
@@ -159,7 +172,7 @@ reverse to `compose`.
 
 ## Adding an option
 
-1. Add the key and its default to `DEFAULTS` in `src/baseAjax.js`. The key is
+1. Add the key and its default to `DEFAULTS` in `src/core/config.js`. The key is
    automatically registered in `KNOWN_KEYS`, so the unknown-option warning stays
    quiet. Use `REQUEST_KEYS` for per-request-only options and `LEGACY_KEYS` for
    deprecated aliases.
@@ -206,7 +219,7 @@ not import Node built-ins, the core's private internals, or runtime dependencies
 ## Tests and type tests
 
 Unit tests use Vitest with `globals: true` and the `happy-dom` environment.
-`tests/setup.js` loads `src/baseAjax.js` as a UMD file and exposes
+`tests/setup.js` imports the ESM core from `src/index.js` and exposes
 `globalThis.BaseAjax`, so tests can call `BaseAjax.createClient(...)` and import
 plugins directly from `src/plugins/*.js`.
 
@@ -293,9 +306,9 @@ Release flow:
 1. Land changes with their changesets on `main`.
 2. Run `npx changeset version` to apply the version bump and generate/update
    `CHANGELOG.md`.
-3. Review the diff and make sure `VERSION` in `src/baseAjax.js`, the source
-   banner and the type-definition header match `package.json`
-   (`npm run check:version` enforces this).
+3. Review the diff and make sure `VERSION` in `src/core/constants.js` and the
+   type-definition header match `package.json` (`npm run check:version`
+   enforces this; the Rollup banner reads `package.json` directly).
 4. Run `npm run verify`.
 5. Commit the release commit, then `npm publish`. `prepublishOnly` runs
    `npm run verify` again, and `publishConfig.access` is already `public`.
@@ -328,14 +341,14 @@ combined budget is 13,312 bytes. Build first, inspect
 removing code over raising the budget. Do not add runtime dependencies.
 
 **A new option logs "Unknown option was ignored".** Register the key in
-`DEFAULTS` or `REQUEST_KEYS` in `src/baseAjax.js`, or strip plugin-only hints
+`DEFAULTS` or `REQUEST_KEYS` in `src/core/config.js`, or strip plugin-only hints
 before calling the core (see `withoutPriority`).
 
-**`base-ajax/all` exports are missing or the ESM/CommonJS singleton disagrees.**
-Run `npm run build && npm run verify:exports`. The wrapper in `src/baseAjax.js`
-publishes the API on `globalThis` in every module format and merges into an
-extensible Rollup namespace; avoid changing that logic without running the
-singleton and export tests.
+**`base-ajax/all` exports are missing or the ESM/CommonJS entries disagree.**
+Run `npm run build && npm run verify:exports`. The ESM and CJS builds share the
+same frozen singleton from `src/core/index.js`; the UMD builds use the
+default-only entries `src/umd.js` and `src/all.umd.js`. Avoid changing those
+entries without running the singleton and export tests.
 
 **A commit changes `package.json#files`.** Remember that the published package
 currently ships `dist`, `types`, `src`, `README.md` and `CHANGELOG.md`. New

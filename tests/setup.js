@@ -1,9 +1,12 @@
 /**
- * Loads the UMD core for its side effect of exposing `globalThis.BaseAjax`.
- * Every test imports this indirectly through the vitest setup file.
+ * Loads the ESM core and exposes it as `globalThis.BaseAjax`, the same shape
+ * browser users get from the UMD bundle. Every test imports this indirectly
+ * through the vitest setup file.
  */
-import "../src/baseAjax.js";
+import BaseAjax from "../src/index.js";
 
-if (!globalThis.BaseAjax) {
-  throw new Error("BaseAjax failed to expose globalThis.BaseAjax.");
+if (!BaseAjax) {
+  throw new Error("BaseAjax failed to initialize from src/index.js.");
 }
+
+globalThis.BaseAjax = BaseAjax;

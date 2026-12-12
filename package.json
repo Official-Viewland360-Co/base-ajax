@@ -40,7 +40,6 @@
     "CHANGELOG.md"
   ],
   "sideEffects": [
-    "./src/baseAjax.js",
     "./dist/*.umd.js",
     "./dist/*.umd.min.js"
   ],

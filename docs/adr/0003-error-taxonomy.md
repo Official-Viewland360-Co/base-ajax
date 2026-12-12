@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-12
 - **Deciders:** BaseAjax maintainers
-- **Related:** `src/baseAjax.js` (`CODES`, `ApiError`, `buildHeaders`,
+- **Related:** `src/core/` (`CODES`, `ApiError`, `buildHeaders`,
   `dispatchOnce`, `retryDelay`, `sendWithRetry`, `run`),
   `types/baseAjax.d.ts` (`ErrorCode`, `ApiError`, `CODES`),
   `tests/auth.test.js`, `tests/retry.test.js`, `tests/transports.test.js`,
@@ -11,7 +11,7 @@
 
 ## Context
 
-All core failures are `ApiError` instances from `src/baseAjax.js`, except
+All core failures are `ApiError` instances from `src/core/`, except
 for plugin-specific errors: `CircuitOpenError` (code `CIRCUIT_OPEN`, thrown
 by `src/plugins/circuit-breaker.js` while the circuit is open) and
 `QueueOverflowError` (code `QUEUE_FULL`, thrown by `src/plugins/queue.js`

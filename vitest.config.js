@@ -22,7 +22,13 @@ export default defineConfig({
       provider: "v8",
       reporter: ["text", "html", "lcov", "json-summary"],
       include: ["src/**/*.js"],
-      exclude: ["src/index.js"],
+      exclude: [
+        "src/index.js",
+        "src/core/index.js",
+        "src/umd.js",
+        "src/all.js",
+        "src/all.umd.js",
+      ],
       thresholds: {
         lines: 76,
         functions: 78,

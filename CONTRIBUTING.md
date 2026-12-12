@@ -48,7 +48,7 @@ Run `npm run verify` before opening a pull request.
 - Prefer small, focused diffs. Avoid unrelated refactors and do not reformat
   files you are not changing.
 - Add JSDoc comments where the surrounding file already uses them.
-- Treat `src/baseAjax.js` as the single source of truth for runtime behavior;
+- Treat `src/core/` as the single source of truth for runtime behavior;
   `src/index.js`, `src/plugins/index.js` and `src/all.js` are entry points.
 
 ## Tests and types

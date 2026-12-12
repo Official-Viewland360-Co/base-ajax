@@ -3,8 +3,8 @@
 - **Status:** Proposed
 - **Date:** 2026-12-12
 - **Deciders:** BaseAjax maintainers
-- **Related:** `src/baseAjax.js`, `src/index.js`, `src/all.js`,
-  `src/plugins/index.js`, `src/plugins/_wrap.js`, `rollup.config.mjs`,
+- **Related:** `src/core/`, `src/index.js`, `src/all.js`, `src/umd.js`,
+  `src/all.umd.js`, `src/plugins/index.js`, `src/plugins/_wrap.js`, `rollup.config.mjs`,
   `package.json`, `types/baseAjax.d.ts`, `types/plugins.d.ts`,
   `scripts/check-size.mjs`, `tests/transports.test.js`,
   `tests/types/index.test-d.ts`, `tests/types/all.test-d.ts`
@@ -33,7 +33,7 @@ The candidates, their breaking status and the earliest target are:
 
 | #   | Candidate                                | Breaking? | Earliest target | Decision needed                                              |
 | --- | ---------------------------------------- | --------- | --------------- | ------------------------------------------------------------ |
-| 1   | ESM-native core and tree-shaking         | Yes       | v3              | Dual build vs ESM-only; keep global side effect?              |
+| 1   | ESM-native core and tree-shaking         | No        | Implemented     | ESM modules + default-only UMD entries (ADR 0005)             |
 | 2   | Change `methodOverride` default to false | Yes       | v3              | Flip timing, warning, migration path                          |
 | 3   | Redesign `delete(url, options)`          | Yes       | v3              | New signature and legacy disambiguation                       |
 | 4   | Deprecate / remove the jQuery transport  | Yes       | v2.3 / v3       | Remove vs optional adapter; type-export removal              |
@@ -41,13 +41,16 @@ The candidates, their breaking status and the earliest target are:
 
 ## 1. ESM-native core and tree-shaking
 
+> **Status:** Implemented in the v2.x line; see ADR 0005. The text below is the
+> original proposal and is kept for context.
+
 ### Context
 
-`src/baseAjax.js` is a UMD IIFE and the single source of truth. It
-publishes the API on `globalThis.BaseAjax` as a side effect. `src/index.js`
-imports it only for that side effect and re-exports the global; `src/all.js`
-adds the plugin exports. `rollup.config.mjs` builds ESM, CJS and UMD outputs
-from these entries, and `package.json` maps them in `exports` and marks
+Before ADR 0005, the core was a single UMD IIFE in `src/baseAjax.js`. It
+published the API on `globalThis.BaseAjax` as a side effect. `src/index.js`
+imported it only for that side effect and re-exported the global; `src/all.js`
+added the plugin exports. `rollup.config.mjs` built ESM, CJS and UMD outputs
+from those entries, and `package.json` mapped them in `exports` and marked
 `./src/baseAjax.js` and the UMD bundles as `sideEffects`.
 
 The plugin modules are already ESM, but the core is one monolithic module.
@@ -198,7 +201,7 @@ the README examples all change together.
 
 ### Context
 
-`src/baseAjax.js` includes `createJqueryTransport`, exposed as
+`src/core/` includes `createJqueryTransport`, exposed as
 `transport: "jquery"`, `transports.jquery` and a typed entry in
 `types/baseAjax.d.ts`. It requires a jQuery instance (option or global),
 forces `dataType: "text"` and `processData: false`, cannot return `blob` or

@@ -1508,11 +1508,13 @@ npm run verify     # typecheck + type tests + coverage + build + export check</c
           </div>
 
           <div class="warn">
-            <strong>The ESM and UMD entries share one singleton</strong>
+            <strong>The ESM entry is the source of truth</strong>
             <p>
-              <code>src/baseAjax.js</code> publishes the API on <code>globalThis.BaseAjax</code> in
-              every module format; <code>src/index.js</code> then reuses that same object, so the ESM
-              and UMD entries always see one client rather than two competing copies.
+              The core is authored as ES modules under <code>src/core/</code>; <code>src/index.js</code>
+              exports the same frozen singleton to the ESM and CommonJS builds. The UMD bundles are
+              built from separate default-only entries (<code>src/umd.js</code> and
+              <code>src/all.umd.js</code>), so mixing the ESM and UMD builds in one process still
+              shares one client implementation and one <code>ApiError</code> class.
             </p>
           </div>
         </section>
@@ -6255,12 +6257,14 @@ npm run serve:docs       # http://localhost:5174/</code></pre>
           </h3>
           <div class="code">
             <div class="code-head"><span class="lang">text</span><span class="title">File map</span><span class="spacer"></span></div>
-            <pre><code>src/baseAjax.js        the dependency-free UMD core (the source of truth for behaviour)
-src/index.js           the core ESM entry (re-exports from globalThis.BaseAjax)
-src/all.js             the combined core + plugins entry
+            <pre><code>src/core/              the dependency-free ESM core (constants, transports, client, ...)
+src/index.js           the core ESM entry
+src/umd.js             the default-only UMD core entry
+src/all.js             the combined core + plugins ESM/CJS entry
+src/all.umd.js         the default-only UMD combined entry
 src/plugins/           the plugin layer
   _wrap.js             wrapClient and the key/argument helpers
-  cache.js  dedupe.js  queue.js  circuit-breaker.js  trace.js  mock.js  index.js
+  cache.js  dedupe.js  queue.js  circuit-breaker.js  trace.js  mock.js  metrics.js  index.js
 types/                 TypeScript declarations for the three import paths
 tests/                 unit, plugins, property, types, browser
 examples/index.html    an offline + networked demo with a single script tag

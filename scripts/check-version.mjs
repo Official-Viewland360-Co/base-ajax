@@ -1,10 +1,11 @@
 /**
- * Fails the release when the runtime `VERSION` constant, the source banner or
- * the type-definition header drifts away from `package.json#version`.
+ * Fails the release when the runtime `VERSION` constant or the type-definition
+ * header drifts away from `package.json#version`.
  *
  * The version is kept in source (not injected at build time) so the sourcemaps
- * keep their full `sourcesContent` and `src/baseAjax.js` stays directly usable
- * as a UMD file; this script makes the duplication safe instead.
+ * keep their full `sourcesContent` and the core modules stay directly usable;
+ * this script makes the duplication safe instead. The Rollup banner reads
+ * `package.json` itself, so it cannot drift.
  *
  * Usage: node scripts/check-version.mjs
  */
@@ -16,8 +17,7 @@ const read = (path) => readFileSync(new URL(path, root), "utf8");
 const pkg = JSON.parse(read("package.json"));
 
 const targets = [
-  ["src/baseAjax.js", /const VERSION = "([^"]+)"/],
-  ["src/baseAjax.js", /\* BaseAjax v([0-9][^\s]*)/],
+  ["src/core/constants.js", /const VERSION = "([^"]+)"/],
   ["types/baseAjax.d.ts", /\* Type definitions for BaseAjax v([0-9][^\s]*)/],
 ];
 
