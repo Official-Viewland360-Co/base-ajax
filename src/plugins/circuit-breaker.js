@@ -33,7 +33,8 @@ export function circuitBreaker(client, options = {}) {
   const notify = (name, payload) => {
     if (typeof options[name] !== "function") return;
     try {
-      options[name](payload);
+      const observer = options[name](payload);
+      if (observer && typeof observer.catch === "function") observer.catch(() => {});
     } catch (e) {
       // Observer callbacks must never replace the request error or leave the
       // breaker in an inconsistent state.
@@ -94,7 +95,14 @@ export function circuitBreaker(client, options = {}) {
         return result;
       },
       (error) => {
-        if (shouldCount(error)) {
+        let counted = true;
+        try {
+          counted = shouldCount(error);
+        } catch (e) {
+          // A throwing predicate must not disable the breaker's protection.
+          counted = true;
+        }
+        if (counted) {
           failures += 1;
           if (state === "half-open") trip();
           else if (state === "closed" && failures >= failureThreshold) trip();

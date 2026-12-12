@@ -14,7 +14,9 @@ const root = new URL("../dist/", import.meta.url);
 
 const limits = [
   { file: "baseAjax.umd.min.js", label: "core", maxBytes: 10240 },
-  { file: "baseAjax.all.umd.min.js", label: "combined", maxBytes: 12288 },
+  // 13 KiB leaves room for the v2.2 plugin additions (metrics, cache
+  // LRU/staleIfError, queue limits) while keeping the combined bundle small.
+  { file: "baseAjax.all.umd.min.js", label: "combined", maxBytes: 13312 },
 ];
 
 let failed = false;

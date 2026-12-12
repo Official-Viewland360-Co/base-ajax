@@ -7,6 +7,15 @@ const banner = `/*! BaseAjax v${pkg.version} | https://github.com/Official-Viewl
 
 const shared = { sourcemap: true, banner, exports: "named" };
 
+// Keep the gzip budget honest: extra compression passes and top-level mangling
+// are safe here because the UMD wrapper exposes the API as properties, not as
+// top-level bindings.
+const minifyOptions = {
+  compress: { passes: 2 },
+  mangle: { toplevel: true },
+  format: { comments: /^!/ },
+};
+
 /**
  * Rollup's `exports: "named"` build exposes the API as a namespace object, so
  * `require("base-ajax")` would return `{ default: client, createClient, ... }`
@@ -46,7 +55,7 @@ export default [
       file: "dist/baseAjax.umd.min.js",
       format: "umd",
       name: "BaseAjax",
-      plugins: [terser({ format: { comments: /^!/ } })],
+      plugins: [terser(minifyOptions)],
     },
   },
   {
@@ -65,7 +74,7 @@ export default [
         file: "dist/baseAjax.all.umd.min.js",
         format: "umd",
         name: "BaseAjax",
-        plugins: [terser({ format: { comments: /^!/ } })],
+        plugins: [terser(minifyOptions)],
       },
     ],
   },

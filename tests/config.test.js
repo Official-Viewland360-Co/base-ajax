@@ -24,4 +24,15 @@ describe("client configuration", () => {
     expect(second.methodOverrideMethods).not.toContain("POST");
     expect(second.auth.mode).toBe("cookie");
   });
+
+  it("copies the fetchOptions object in getConfig()", () => {
+    const client = makeClient(vi.fn(), {
+      fetchOptions: { cache: "no-store" },
+    });
+
+    const first = client.getConfig();
+    first.fetchOptions.cache = "reload";
+
+    expect(client.getConfig().fetchOptions.cache).toBe("no-store");
+  });
 });

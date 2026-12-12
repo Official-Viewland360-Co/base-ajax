@@ -323,7 +323,7 @@ before `npm test`.
 `#langToggle` in place, and keep one copy button per code block.
 
 **`npm run check:size` fails.** The core budget is 10,240 bytes gzip and the
-combined budget is 12,288 bytes. Build first, inspect
+combined budget is 13,312 bytes. Build first, inspect
 `dist/baseAjax.umd.min.js` and `dist/baseAjax.all.umd.min.js`, and prefer
 removing code over raising the budget. Do not add runtime dependencies.
 

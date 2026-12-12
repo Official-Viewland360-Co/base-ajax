@@ -31,7 +31,8 @@ function findHeaderKey(headers, name) {
 function safeCall(fn, value) {
   if (typeof fn !== "function") return;
   try {
-    fn(value);
+    const observer = fn(value);
+    if (observer && typeof observer.catch === "function") observer.catch(() => {});
   } catch (e) {
     /* ignore */
   }

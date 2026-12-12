@@ -101,7 +101,11 @@
     });
 
     const SENSITIVE_KEY =
-      /(pass(word)?|token|secret|authori[sz]ation|api[-_]?key|session|cookie|csrf|xsrf|signature|credential)/i;
+      /(pass(word)?|token|secret|authori[sz]ation|api[-_]?key|session|cookie|csrf|xsrf|signature|credential|(^|[-_])(key|sig)([-_]|$))/i;
+    // Headers that carry credentials and must not leave a trusted origin unless
+    // the caller explicitly allowed the destination.
+    const SENSITIVE_HEADER =
+      /^(authorization|proxy-authorization|cookie|x-api-key|x-auth-token|x-access-token|x-csrf-token|x-xsrf-token|api-key|apikey)$/;
 
     const STATUS_HINTS = Object.freeze({
       400: "Bad request",
@@ -272,7 +276,9 @@
     }
 
     function compact(obj) {
-      const out = {};
+      // Null prototype: an own `__proto__` key must stay a plain property and
+      // must not change the prototype of the compacted config.
+      const out = Object.create(null);
       Object.keys(obj || {}).forEach((key) => {
         if (obj[key] !== undefined) out[key] = obj[key];
       });
@@ -280,7 +286,7 @@
     }
 
     function normalizeHeaders(input) {
-      const out = {};
+      const out = Object.create(null);
       if (!input) return out;
       if (typeof input.forEach === "function" && !isPlainObject(input)) {
         input.forEach((value, key) => {
@@ -298,7 +304,7 @@
 
     /** Case-insensitive merge. A `null` / `undefined` value removes a header. */
     function mergeHeaders(...sets) {
-      const out = {};
+      const out = Object.create(null);
       sets.forEach((set) => {
         const normalized = normalizeHeaders(set);
         Object.keys(normalized).forEach((key) => {
@@ -461,6 +467,16 @@
       }
     }
 
+    /** Best-effort redaction for free-form text such as a server error message. */
+    function redactText(value) {
+      return String(value)
+        .replace(/\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]+/gi, "$1 [REDACTED]")
+        .replace(
+          /([?&](?:token|key|sig|signature|secret|password|api[-_]?key)=)[^&\s]+/gi,
+          "$1[REDACTED]",
+        );
+    }
+
     function createLogger(getConfig) {
       // Resolves the sink and method for a level, or null when the message
       // would be suppressed. `enabled()` and `emit()` share this so callers
@@ -483,15 +499,21 @@
         if (!resolved) return;
         let line;
         try {
+          // The envelope wins over metadata: a meta key such as `message`
+          // must never replace the event name or the level.
           line = JSON.stringify({
+            ...redact(meta || {}),
             level: level.toUpperCase(),
             message,
-            ...redact(meta || {}),
           });
         } catch (e) {
           line = JSON.stringify({ level: level.toUpperCase(), message });
         }
-        resolved.fn.call(resolved.sink, line);
+        try {
+          resolved.fn.call(resolved.sink, line);
+        } catch (e) {
+          // A broken logger sink must not break the request.
+        }
       };
       return {
         enabled: (level) => Boolean(target(level)),
@@ -1044,7 +1066,9 @@
             if (token) area.setItem(auth.storageKey, token);
             else area.removeItem(auth.storageKey);
           } catch (e) {
-            log.warn("Could not persist token", { message: e && e.message });
+            log.warn("Could not persist token", {
+              errorMessage: redactText(e && e.message),
+            });
           }
           return;
         }
@@ -1109,7 +1133,9 @@
         try {
           await callback(error, client);
         } catch (e) {
-          log.error("auth:onUnauthorized failed", { message: e && e.message });
+          log.error("auth:onUnauthorized failed", {
+            errorMessage: redactText(e && e.message),
+          });
         }
       }
 
@@ -1185,11 +1211,11 @@
         const allowed = Array.isArray(settings.allowedOrigins)
           ? settings.allowedOrigins
           : [];
-        // Rebuild the Set only when the inputs that define trust change. The
-        // separators cannot appear in an origin, so keys cannot collide.
-        const key = [page || "", baseURL, allowed.map(String).join("\u0001")].join(
-          "\u0000",
-        );
+        // Rebuild the Set only when the inputs that define trust change.
+        // JSON.stringify escapes separators, so two different allowedOrigins
+        // arrays can never collapse to the same key (a raw control character
+        // in an entry used to allow a stale trust set to be reused).
+        const key = JSON.stringify([page || "", baseURL, allowed.map(String)]);
         if (trustedCache.key === key) return trustedCache.origins;
 
         const origins = new Set();
@@ -1265,6 +1291,23 @@
         }
 
         const headers = mergeHeaders(settings.headers);
+        if (!trusted) {
+          // A caller-supplied credential header (for example a raw
+          // Authorization value) must follow the same allowlist as `token`.
+          const leaked = Object.keys(headers).filter(
+            (name) => SENSITIVE_HEADER.test(name) && headers[name],
+          );
+          if (leaked.length) {
+            throw makeError(
+              null,
+              CODES.UNTRUSTED_ORIGIN,
+              `Refusing to send credential header(s) ${leaked.join(", ")} to untrusted origin ${target.origin}. ` +
+                "Add it to allowedOrigins if this is intended.",
+              {},
+              settings,
+            );
+          }
+        }
         if (!headers.accept)
           headers.accept = "application/json, text/plain, */*";
 
@@ -1629,7 +1672,7 @@
           });
           if (typeof job.retry.onRetry === "function") {
             try {
-              job.retry.onRetry({
+              const observer = job.retry.onRetry({
                 attempt,
                 maxRetries: job.retry.count,
                 delayMs: wait,
@@ -1637,6 +1680,11 @@
                 status: failure.status,
                 error: failure,
               });
+              // A rejected async observer must not become an unhandled
+              // rejection or prevent the retry itself.
+              if (observer && typeof observer.catch === "function") {
+                observer.catch(() => {});
+              }
             } catch (e) {
               // A throwing observer must not prevent the retry itself.
             }
@@ -1669,7 +1717,7 @@
               } catch (refreshError) {
                 log.warn("auth:refresh failed", {
                   correlationId: job.correlationId,
-                  message: refreshError && refreshError.message,
+                  errorMessage: redactText(refreshError && refreshError.message),
                 });
                 error.refreshFailed = true;
                 await notifyUnauthorized(error);
@@ -1771,7 +1819,7 @@
             code: failed.code,
             status: failed.status,
             attempts: failed.attempts,
-            message: failed.message,
+            errorMessage: redactText(failed.message),
             durationMs: Date.now() - startedAt,
           });
           throw failed;
@@ -1831,6 +1879,9 @@
             statuses: [...(config.retry.statuses || [])],
           },
           csrf: { ...config.csrf },
+          fetchOptions: config.fetchOptions
+            ? { ...config.fetchOptions }
+            : config.fetchOptions,
         };
       }
 

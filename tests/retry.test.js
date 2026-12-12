@@ -112,6 +112,21 @@ describe("retry policy", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 
+  it("ignores a rejected async onRetry observer", async () => {
+    const onRetry = vi.fn(() => Promise.reject(new Error("async observer")));
+    const fetchImpl = vi
+      .fn()
+      .mockImplementationOnce(() => status(500))
+      .mockImplementationOnce(() => Promise.resolve(jsonResponse({ ok: 1 })));
+    const c = makeClient(fetchImpl, {
+      retry: { count: 1, delay: 1, jitter: false, onRetry },
+    });
+
+    await expect(c.get("https://a.test/x")).resolves.toEqual({ ok: 1 });
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    await Promise.resolve();
+  });
+
   it("accepts the legacy numeric retry shorthand", async () => {
     const fetchImpl = vi
       .fn()

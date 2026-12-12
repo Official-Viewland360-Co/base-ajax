@@ -195,4 +195,72 @@ describe("plugin: cache", () => {
     await sleep(20);
     await expect(client.get(`${ORIGIN}/x`)).rejects.toBeTruthy();
   });
+
+  it("does not mask auth or abort failures with stale data", async () => {
+    let calls = 0;
+    const fetchImpl = vi.fn(() => {
+      calls += 1;
+      if (calls === 1) return Promise.resolve(jsonResponse({ n: 1 }));
+      return Promise.resolve(
+        new Response(JSON.stringify({ message: "expired" }), {
+          status: 401,
+          headers: { "content-type": "application/json" },
+        }),
+      );
+    });
+    const client = cache(makeClient(fetchImpl), { ttl: 5, staleIfError: true });
+
+    await expect(client.get(`${ORIGIN}/x`)).resolves.toEqual({ n: 1 });
+    await sleep(20);
+    await expect(client.get(`${ORIGIN}/x`)).rejects.toMatchObject({ status: 401 });
+
+    const controller = new AbortController();
+    controller.abort();
+    await expect(
+      client.get(`${ORIGIN}/x`, undefined, { signal: controller.signal }),
+    ).rejects.toMatchObject({ code: "ABORTED" });
+  });
+
+  it("honours a custom staleIfError predicate", async () => {
+    let calls = 0;
+    const fetchImpl = vi.fn(() => {
+      calls += 1;
+      if (calls === 1) return Promise.resolve(jsonResponse({ n: 1 }));
+      return Promise.resolve(new Response("bad request", { status: 400 }));
+    });
+    const client = cache(makeClient(fetchImpl), {
+      ttl: 5,
+      staleIfError: (error) => error.status === 400,
+    });
+
+    await expect(client.get(`${ORIGIN}/x`)).resolves.toEqual({ n: 1 });
+    await sleep(20);
+    await expect(client.get(`${ORIGIN}/x`)).resolves.toEqual({ n: 1 });
+  });
+
+  it("keeps insertion order for unlimited stores", async () => {
+    const fetchImpl = vi.fn((url) => Promise.resolve(jsonResponse({ url })));
+    const client = cache(makeClient(fetchImpl), { ttl: 10_000 });
+
+    await client.get(`${ORIGIN}/a`);
+    await client.get(`${ORIGIN}/b`);
+    const before = client.cache.keys();
+
+    await client.get(`${ORIGIN}/a`);
+    expect(client.cache.keys()).toEqual(before);
+  });
+
+  it("honours a client-level bustCache", async () => {
+    let n = 0;
+    const fetchImpl = vi.fn(() => Promise.resolve(jsonResponse({ n: (n += 1) })));
+    const base = makeClient(fetchImpl);
+    const client = cache(base, { ttl: 10_000 });
+
+    await expect(client.get(`${ORIGIN}/x`)).resolves.toEqual({ n: 1 });
+    base.configure({ bustCache: true });
+
+    await expect(client.get(`${ORIGIN}/x`)).resolves.toEqual({ n: 2 });
+    await expect(client.get(`${ORIGIN}/x`)).resolves.toEqual({ n: 3 });
+    expect(client.cache.size()).toBe(1);
+  });
 });

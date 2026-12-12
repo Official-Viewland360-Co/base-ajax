@@ -88,8 +88,11 @@ export interface CacheOptions {
   staleWhileRevalidate?: boolean;
   /** Maximum number of entries; 0 (default) means unlimited. LRU eviction. */
   maxEntries?: number;
-  /** Serve stale data when revalidation fails; keeps the entry. Default false. */
-  staleIfError?: boolean;
+  /**
+   * Serve stale data when a *transient* revalidation fails; keeps the entry.
+   * Pass a predicate to decide which errors may be masked. Default false.
+   */
+  staleIfError?: boolean | ((error: unknown) => boolean);
   methods?: Methods;
   keyFn?: (cfg: Partial<RequestOptions>) => string;
   store?: Map<string, CacheEntry>;

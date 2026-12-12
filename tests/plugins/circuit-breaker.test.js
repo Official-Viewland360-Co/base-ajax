@@ -127,6 +127,34 @@ describe("plugin: circuit-breaker", () => {
     expect(events).toEqual(["open", "half-open", "closed"]);
   });
 
+  it("counts failures even when shouldCount throws", async () => {
+    const fetchImpl = vi.fn(fail);
+    const client = circuitBreaker(makeClient(fetchImpl), {
+      failureThreshold: 1,
+      shouldCount: () => {
+        throw new Error("predicate boom");
+      },
+    });
+
+    const error = await client.get(`${ORIGIN}/x`).catch((e) => e);
+    expect(error.status).toBe(500);
+    expect(client.circuitBreaker.getState()).toBe("open");
+  });
+
+  it("ignores rejected async lifecycle callbacks", async () => {
+    const fetchImpl = vi.fn(fail);
+    const client = circuitBreaker(makeClient(fetchImpl), {
+      failureThreshold: 1,
+      onOpen: () => Promise.reject(new Error("async observer")),
+      onStateChange: () => Promise.reject(new Error("async observer")),
+    });
+
+    const error = await client.get(`${ORIGIN}/x`).catch((e) => e);
+    expect(error.status).toBe(500);
+    expect(client.circuitBreaker.getState()).toBe("open");
+    await sleep(10);
+  });
+
   it("reports every transition through onStateChange", async () => {
     const transitions = [];
     const fetchImpl = vi.fn().mockImplementationOnce(fail).mockImplementation(pass);

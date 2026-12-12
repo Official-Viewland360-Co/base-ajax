@@ -72,4 +72,48 @@ describe("lazy logging", () => {
 
     expect(log).not.toHaveBeenCalled();
   });
+
+  it("does not let a throwing logger sink break a request", async () => {
+    const c = makeClient(vi.fn(ok), {
+      logLevel: "info",
+      logger: {
+        info: () => {
+          throw new Error("sink boom");
+        },
+      },
+    });
+
+    await expect(c.get("https://a.test/x")).resolves.toEqual({ ok: true });
+  });
+
+  it("keeps the event name and redacts free-form error messages", async () => {
+    const errors = [];
+    const fetchImpl = vi.fn(() =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify({
+            message: "request failed Bearer abc.def?token=SECRET&sig=XYZ",
+          }),
+          { status: 500, headers: { "content-type": "application/json" } },
+        ),
+      ),
+    );
+    const c = makeClient(fetchImpl, {
+      logLevel: "error",
+      logger: { error: (line) => errors.push(line) },
+    });
+
+    await c.get("https://a.test/x?key=SECRETKEY&sig=XYZ").catch(() => {});
+
+    const line = errors
+      .map((entry) => JSON.parse(entry))
+      .find((event) => event.level === "ERROR");
+
+    expect(line).toBeTruthy();
+    expect(line.message).toBe("request:error");
+    expect(line.errorMessage).toBeDefined();
+    expect(line.errorMessage).not.toContain("SECRET");
+    expect(line.errorMessage).not.toContain("XYZ");
+    expect(line.url).not.toContain("SECRETKEY");
+  });
 });

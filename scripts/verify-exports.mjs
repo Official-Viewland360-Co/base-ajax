@@ -28,6 +28,8 @@ const EXPECTED_FUNCTIONS = [
   "queue",
   "trace",
   "mock",
+  "metrics",
+  "QueueOverflowError",
   "wrapClient",
   "generateTraceparent",
 ];

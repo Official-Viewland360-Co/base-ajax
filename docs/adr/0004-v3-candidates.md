@@ -7,7 +7,7 @@
   `src/plugins/index.js`, `src/plugins/_wrap.js`, `rollup.config.mjs`,
   `package.json`, `types/baseAjax.d.ts`, `types/plugins.d.ts`,
   `scripts/check-size.mjs`, `tests/transports.test.js`,
-  `tests/types/baseAjax.test-d.ts`
+  `tests/types/index.test-d.ts`, `tests/types/all.test-d.ts`
 
 ## Context
 

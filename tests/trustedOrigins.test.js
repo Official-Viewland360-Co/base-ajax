@@ -86,6 +86,22 @@ describe("origin trust", () => {
     expect(fetchImpl.mock.calls[1][1].credentials).toBe("omit");
   });
 
+  it("does not reuse a stale trust set after a colliding allowedOrigins edit", async () => {
+    const fetchImpl = vi.fn(ok);
+    const c = makeClient(fetchImpl, {
+      allowedOrigins: ["https://a.test", "https://evil.test"],
+    });
+
+    await c.get("https://evil.test/x", undefined, { token: "t", withAuth: true });
+    expect(fetchImpl.mock.calls[0][1].headers.authorization).toBe("Bearer t");
+
+    c.configure({ allowedOrigins: ["https://a.test\u0001https://evil.test"] });
+    await expect(
+      c.get("https://evil.test/x", undefined, { token: "t", withAuth: true }),
+    ).rejects.toMatchObject({ code: "UNTRUSTED_ORIGIN" });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
   it("rejects unknown HTTP methods", async () => {
     const c = makeClient(vi.fn(ok));
     await expect(c.request({ url: "https://a.test/x", method: "TRACE" })).rejects.toMatchObject({

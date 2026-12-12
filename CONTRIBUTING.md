@@ -67,9 +67,9 @@ Do not weaken assertions or skip tests to make a build pass. Timed behavior
 ## Documentation
 
 - `docs/index.html` is the hand-maintained Persian documentation.
-- `docs/en/content.html` and `docs/en.html` are generated from it by
-  `npm run build:docs-en`. Edit the source page, then regenerate; never hand-edit
-  the generated files.
+- `docs/en/content.html` is the hand-maintained English prose. `docs/en.html`
+  is generated from both by `npm run build:docs-en`. Edit the sources, then
+  regenerate; never hand-edit the generated page.
 - Update `README.md` for user-facing API changes.
 
 ## Changesets

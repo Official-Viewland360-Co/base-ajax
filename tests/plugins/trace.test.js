@@ -80,6 +80,17 @@ describe("plugin: trace", () => {
     await expect(invalid.get(`${ORIGIN}/y`)).resolves.toEqual({ ok: true });
   });
 
+  it("ignores rejected async observer callbacks", async () => {
+    const fetchImpl = vi.fn(() => Promise.resolve(jsonResponse({ ok: true })));
+    const client = trace(makeClient(fetchImpl), {
+      onTrace: () => Promise.reject(new Error("async observer")),
+      onInvalid: () => Promise.reject(new Error("async observer")),
+    });
+
+    await expect(client.get(`${ORIGIN}/x`)).resolves.toEqual({ ok: true });
+    await Promise.resolve();
+  });
+
   it("does not mutate the base client interceptor stack", async () => {
     const fetchImpl = vi.fn(() => Promise.resolve(jsonResponse({ ok: true })));
     const base = makeClient(fetchImpl);
