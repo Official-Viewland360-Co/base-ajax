@@ -1175,7 +1175,7 @@
     <header class="topbar">
       <a class="brand" href="#overview">
         <span class="brand-mark">A</span>
-        BaseAjax <small>v2.0.1</small>
+        BaseAjax <small>v2.1.0</small>
       </a>
       <span class="spacer"></span>
       <label class="search" for="navSearch">
@@ -1285,7 +1285,7 @@
               (cache، dedupe، queue، circuit breaker، trace و mock).
             </p>
             <div class="chips">
-              <span class="chip">نسخه <b>2.0.1</b></span>
+              <span class="chip">نسخه <b>2.1.0</b></span>
               <span class="chip">وابستگی زمان اجرا <b>صفر</b></span>
               <span class="chip">خروجی <b>ESM / CJS / UMD</b></span>
               <span class="chip">Node <b>≥ 18</b></span>
@@ -1685,7 +1685,7 @@ const { cache, compose } = require("base-ajax/plugins");</code></pre>
                 <tr>
                   <td><code>VERSION</code></td>
                   <td>string</td>
-                  <td>نسخهٔ فعلی (<code>"2.0.1"</code>)</td>
+                  <td>نسخهٔ فعلی (<code>"2.1.0"</code>)</td>
                 </tr>
               </tbody>
             </table>
@@ -2642,7 +2642,7 @@ await api.get("/x", undefined, {
                 <tr>
                   <td><code>version</code></td>
                   <td>string</td>
-                  <td><code>"2.0.1"</code></td>
+                  <td><code>"2.1.0"</code></td>
                 </tr>
               </tbody>
             </table>
@@ -3970,7 +3970,7 @@ const id = api.interceptors.request.use((config) =&gt; ({
   ...config,
   headers: {
     ...config.headers,
-    "X-App-Version": "2.0.1",
+    "X-App-Version": "2.1.0",
     "X-User-Id": currentUser.id,
   },
 }));
@@ -6611,7 +6611,7 @@ createClient({ origin: "https://t.test", transport: mock([{ match: /.*/, respons
   isApiError         (e) =&gt; boolean
   transports         { fetch, xhr, jquery($) }
   CODES              { HTTP_ERROR, TIMEOUT, … }
-  VERSION            "2.0.1"
+  VERSION            "2.1.0"
 
 base-ajax/plugins
   dedupe  cache  circuitBreaker  queue  trace  mock  compose
@@ -6632,7 +6632,7 @@ base-ajax/all
 
     <footer class="site-foot">
       <div class="inner">
-        <span>BaseAjax v2.0.1 — HTTP client بدون وابستگی برای JavaScript</span>
+        <span>BaseAjax v2.1.0 — HTTP client بدون وابستگی برای JavaScript</span>
         <span>
           <a href="https://github.com/Official-Viewland360-Co/base-ajax">GitHub</a> ·
           <a href="../README.md">README</a> ·

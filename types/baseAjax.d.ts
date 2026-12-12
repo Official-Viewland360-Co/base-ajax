@@ -1,5 +1,5 @@
 /**
- * Type definitions for BaseAjax v2.0.1
+ * Type definitions for BaseAjax v2.1.0
  *
  * The runtime lives in `src/core/` as dependency-free ES modules.
  * This file mirrors its public surface exactly; keep them in sync.
